@@ -1,0 +1,195 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Tester mes connexions": {
+      "main": [
+        [
+          {
+            "node": "1 · Airtable : lire une ligne",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1 · Airtable : lire une ligne": {
+      "main": [
+        [
+          {
+            "node": "2 · IA : écrire une phrase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2 · IA : écrire une phrase": {
+      "main": [
+        [
+          {
+            "node": "3 · E-mail : envoyer le résultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "2 · IA : écrire une phrase",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-11-29T18:40:26.760Z",
+  "id": "9jvmbhke3BlmSU2Q",
+  "isArchived": false,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "name": "Dumas · Test des connexions",
+  "nodes": [
+    {
+      "id": "178029cd-1375-4cc4-b9bc-318624103ea9",
+      "name": "Tester mes connexions",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "73d6d88f-f1a2-4a3a-aa7a-b683b359e51b",
+      "name": "1 · Airtable : lire une ligne",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        0
+      ],
+      "parameters": {
+        "resource": "record",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appveLjmPun3G0iuC",
+          "cachedResultName": "Atelier Dumas – démo formation"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblrrfeBCRFXYf1Vz",
+          "cachedResultName": "Clients"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "yXFwrV973Mg48t9B",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "id": "80cf6a33-efff-412d-a2d1-d85f43a7c3fd",
+      "name": "2 · IA : écrire une phrase",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        544,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Réponds en une seule phrase, en français : confirme que la connexion à l’IA fonctionne et indique que la ligne lue contient {{ Object.keys($json.fields ?? $json).length }} champs."
+      }
+    },
+    {
+      "id": "c326d6b7-ef52-4545-892f-7b79e83e05e5",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        560,
+        220
+      ],
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "credentials": {
+        "groqApi": {
+          "id": "HLVQ0HaGrZmSSzga",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "id": "a8ea9778-da4e-45b8-b8ea-70556d7f261f",
+      "name": "3 · E-mail : envoyer le résultat",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "testlea@yopmail.com",
+        "subject": "Test des connexions",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5FjNZw1OOw8mvK1d",
+          "name": "Gmail account"
+        }
+      },
+      "webhookId": "c4a87cd2-4e66-475a-afbe-25501a70fcb5"
+    }
+  ],
+  "origin": "n8n",
+  "pinData": null,
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-29T18:40:26.760Z",
+      "createdAt": "2026-11-29T18:40:26.760Z",
+      "role": "workflow:owner",
+      "workflowId": "9jvmbhke3BlmSU2Q",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-04T13:23:55.770Z",
+  "versionId": "279c3712-f6df-464c-91b5-744266c3d7c0"
+}
