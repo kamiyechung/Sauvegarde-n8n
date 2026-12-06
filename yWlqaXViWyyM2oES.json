@@ -1,0 +1,368 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Lancer les confirmations": {
+      "main": [
+        [
+          {
+            "node": "Chercher les demandes à confirmer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher les demandes à confirmer": {
+      "main": [
+        [
+          {
+            "node": "E-mail renseigné ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "E-mail renseigné ?": {
+      "main": [
+        [
+          {
+            "node": "Envoyer la confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Passer en Planifiée (à appeler)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envoyer la confirmation": {
+      "main": [
+        [
+          {
+            "node": "Passer en Planifiée (e-mail envoyé)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-02T20:43:47.231Z",
+  "id": "yWlqaXViWyyM2oES",
+  "isArchived": false,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "name": "TEST kit Vélo · 2 · Confirmation du créneau",
+  "nodes": [
+    {
+      "id": "d806c843-bafa-41a2-9f83-f02a999f6067",
+      "name": "Lancer les confirmations",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        96
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9f1bd678-e8c5-499a-a150-ebadc1a23812",
+      "name": "Chercher les demandes à confirmer",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        96
+      ],
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appjw1mXkyVg04ola",
+          "cachedResultName": "Vélo Solidaire – test"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblXOxhwPti1MNZo2",
+          "cachedResultName": "Demandes"
+        },
+        "filterByFormula": "AND({Statut}=\"À valider\", {Créneau}!=\"\", {Catégorie}!=\"\")",
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "yXFwrV973Mg48t9B",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "id": "d65a45ed-87dc-4f4a-bc24-80db4135c416",
+      "name": "E-mail renseigné ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        96
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "email-present",
+              "leftValue": "={{ $json.fields['E-mail'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4121726f-1798-4ac6-a26f-a9a70b2cb5af",
+      "name": "Envoyer la confirmation",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "sendTo": "={{ $json.fields['E-mail'] }}",
+        "subject": "Votre réparation est planifiée – Atelier Vélo Solidaire",
+        "emailType": "text",
+        "message": "=Bonjour {{ $json.fields.Nom }},\n\nVotre réparation est planifiée à l'Atelier Vélo Solidaire :\n{{ $json.fields['Libellé du créneau'].join(', ') }}\n\nVélo : {{ $json.fields['Vélo'] }}\nPanne notée : {{ $json.fields['Résumé'] }}\n\nSi vous ne pouvez pas venir, répondez simplement à ce message.\n\nInès, pour l'Atelier Vélo Solidaire",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5FjNZw1OOw8mvK1d",
+          "name": "Gmail account"
+        }
+      },
+      "webhookId": "598bf274-f2d7-4b0f-840a-8001b9f7377b"
+    },
+    {
+      "id": "2d84775d-730f-4169-a3e9-b97b1d7bb06a",
+      "name": "Passer en Planifiée (e-mail envoyé)",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appjw1mXkyVg04ola",
+          "cachedResultName": "Vélo Solidaire – test"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblXOxhwPti1MNZo2",
+          "cachedResultName": "Demandes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "value": {
+            "id": "={{ $('Chercher les demandes à confirmer').item.json.id }}",
+            "Statut": "Planifiée",
+            "Confirmation envoyée le": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true
+            },
+            {
+              "id": "Statut",
+              "displayName": "Statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "options",
+              "canBeUsedToMatch": true,
+              "options": [
+                {
+                  "name": "Nouvelle",
+                  "value": "Nouvelle"
+                },
+                {
+                  "name": "À valider",
+                  "value": "À valider"
+                },
+                {
+                  "name": "Planifiée",
+                  "value": "Planifiée"
+                },
+                {
+                  "name": "Réparée",
+                  "value": "Réparée"
+                }
+              ]
+            },
+            {
+              "id": "Confirmation envoyée le",
+              "displayName": "Confirmation envoyée le",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "yXFwrV973Mg48t9B",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "id": "f3584aae-5bcc-41da-86e2-c793dc618285",
+      "name": "Passer en Planifiée (à appeler)",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        192
+      ],
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appjw1mXkyVg04ola",
+          "cachedResultName": "Vélo Solidaire – test"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblXOxhwPti1MNZo2",
+          "cachedResultName": "Demandes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "value": {
+            "id": "={{ $json.id }}",
+            "Statut": "Planifiée"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true
+            },
+            {
+              "id": "Statut",
+              "displayName": "Statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "options",
+              "canBeUsedToMatch": true,
+              "options": [
+                {
+                  "name": "Nouvelle",
+                  "value": "Nouvelle"
+                },
+                {
+                  "name": "À valider",
+                  "value": "À valider"
+                },
+                {
+                  "name": "Planifiée",
+                  "value": "Planifiée"
+                },
+                {
+                  "name": "Réparée",
+                  "value": "Réparée"
+                }
+              ]
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "yXFwrV973Mg48t9B",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": null,
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-02T20:43:47.231Z",
+      "createdAt": "2026-12-02T20:43:47.231Z",
+      "role": "workflow:owner",
+      "workflowId": "yWlqaXViWyyM2oES",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-04T13:25:00.527Z",
+  "versionId": "3c0a0ff1-73d3-4d45-9cf4-260a473bbcd5"
+}
