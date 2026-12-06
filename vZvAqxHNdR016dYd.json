@@ -1,0 +1,239 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Lancer le traitement A": {
+      "main": [
+        [
+          {
+            "node": "Chercher les factures à relancer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher les factures à relancer": {
+      "main": [
+        [
+          {
+            "node": "Créer le brouillon de relance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-11-29T08:33:05.069Z",
+  "id": "vZvAqxHNdR016dYd",
+  "isArchived": false,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Dumas · Démo 1 · Traitement A (secours)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e13ab28a-dcb4-4d54-a61f-4dbc4dea11af",
+      "name": "Lancer le traitement A",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appveLjmPun3G0iuC",
+          "mode": "list",
+          "cachedResultName": "Atelier Dumas – démo formation",
+          "cachedResultUrl": "https://airtable.com/appveLjmPun3G0iuC"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUXb6HBDKJDFQuf",
+          "mode": "list",
+          "cachedResultName": "Factures",
+          "cachedResultUrl": "https://airtable.com/appveLjmPun3G0iuC/tblUXb6HBDKJDFQuf"
+        },
+        "filterByFormula": "{À relancer}=\"Oui\"",
+        "options": {}
+      },
+      "id": "d8bb3f93-3e96-4e58-aef8-9974397fc12a",
+      "name": "Chercher les factures à relancer",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        0
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "yXFwrV973Mg48t9B",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appveLjmPun3G0iuC",
+          "cachedResultName": "Atelier Dumas – démo formation"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblFXiWKysqx67ANO",
+          "cachedResultName": "Relances"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Réf": "=R-{{ $today.toFormat('yyyyMMdd') }}-{{ $json.fields['Numéro'].slice(-3) }}",
+            "Facture": "={{ [$json.id] }}",
+            "Date": "={{ $today.toFormat('yyyy-MM-dd') }}",
+            "Texte": "Bonjour, votre facture reste en attente de règlement.",
+            "Statut": "Brouillon",
+            "E-mail validateur": "testlea@yopmail.com"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Réf",
+              "displayName": "Réf",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Facture",
+              "displayName": "Facture",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "array",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Texte",
+              "displayName": "Texte",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Statut",
+              "displayName": "Statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "options",
+              "canBeUsedToMatch": true,
+              "options": [
+                {
+                  "name": "Brouillon",
+                  "value": "Brouillon"
+                },
+                {
+                  "name": "Validée",
+                  "value": "Validée"
+                },
+                {
+                  "name": "Envoyée",
+                  "value": "Envoyée"
+                }
+              ]
+            },
+            {
+              "id": "E-mail validateur",
+              "displayName": "E-mail validateur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "29ecd3b9-99b4-4417-be28-dfb5e7ebdc7f",
+      "name": "Créer le brouillon de relance",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        0
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "yXFwrV973Mg48t9B",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "SvxcdvNaB1oHWA9d",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-29T08:33:05.069Z",
+      "createdAt": "2026-11-29T08:33:05.069Z",
+      "role": "workflow:owner",
+      "workflowId": "vZvAqxHNdR016dYd",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [
+    {
+      "updatedAt": "2026-11-29T08:52:27.409Z",
+      "createdAt": "2026-11-29T08:52:27.409Z",
+      "id": "pPvJfMheVyuprof1",
+      "name": "Atelier Dumas"
+    }
+  ],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-04T14:51:37.779Z",
+  "versionId": "2e59c8b3-1ec2-48ad-812d-bcfb861b7bc3"
+}
