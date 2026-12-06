@@ -1,0 +1,986 @@
+{
+  "active": true,
+  "activeVersion": {
+    "updatedAt": "2026-11-21T12:19:35.955Z",
+    "createdAt": "2026-11-21T12:15:43.954Z",
+    "versionId": "a5943f95-3065-483b-9ae4-d209fbebecb0",
+    "workflowId": "OBg3DbqrRs0oTShf",
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "weeks",
+                "triggerAtDay": [
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        "id": "410baa3b-b544-4b05-ba59-6f0144dac809",
+        "name": "Schedule Trigger",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "position": [
+          -192,
+          528
+        ],
+        "typeVersion": 1.2
+      },
+      {
+        "parameters": {
+          "operation": "getAll",
+          "limit": 50,
+          "simple": false,
+          "filters": {
+            "labelIds": [
+              "Label_1107215070567604782"
+            ],
+            "receivedAfter": "={{ $json.lastWeek }}"
+          },
+          "options": {}
+        },
+        "id": "dc8f7051-0033-4a56-aeaa-1dcc1c845fe4",
+        "name": "Get many messages",
+        "type": "n8n-nodes-base.gmail",
+        "position": [
+          400,
+          576
+        ],
+        "webhookId": "362a49f9-0ea0-4114-9486-4500fd3b66c0",
+        "typeVersion": 2.1,
+        "alwaysOutputData": true,
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "5FjNZw1OOw8mvK1d",
+            "name": "Gmail account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "sendTo": "camille.bideau@gmail.com, huguet.thomas@gmail.com",
+          "subject": "={{ $json.titre }}",
+          "message": "={{ $json.html }}",
+          "options": {}
+        },
+        "id": "89d78d06-ecba-446d-8608-238cefff76df",
+        "name": "Send a message",
+        "type": "n8n-nodes-base.gmail",
+        "position": [
+          3248,
+          576
+        ],
+        "webhookId": "70f9e7c0-87ff-4d10-a01a-1ca20a6141ef",
+        "typeVersion": 2.1,
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "5FjNZw1OOw8mvK1d",
+            "name": "Gmail account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Tu corriges le résumé d'un fil d'emails de syndic (copropriété PICA'SO à Bobigny, syndic Manda). Le rapport est lu par le conseil syndical.\n\nRÉSUMÉ ACTUEL (JSON) :\n{{ JSON.stringify($json.summary_json) }}\n\nVALIDATION : score {{ $json.score_fidelite }}/10\nERREURS DÉTECTÉES :\n{{ JSON.stringify($json.erreurs_critiques) }}\n\nEMAILS ORIGINAUX :\n{{ $json.emails_texte_complet }}\n\nCONSIGNES :\n- Corrige UNIQUEMENT les erreurs listées, en t'appuyant sur les emails originaux.\n- N'invente aucune information.\n- S'il n'y a aucune erreur, renvoie le résumé actuel à l'identique.\n\nSORTIE : UNIQUEMENT le JSON complet, avec exactement les mêmes clés que le résumé actuel (titre, probleme, etat, action_suivante, montants, entreprises, documents, blocage, threadId). Aucun texte avant ou après, pas de balises markdown.\n",
+          "options": {
+            "batching": {
+              "batchSize": 1,
+              "delayBetweenBatches": 30000
+            }
+          }
+        },
+        "id": "99d93aa7-972d-46e0-b787-e06d974a294f",
+        "name": "AI Agent2",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "position": [
+          2672,
+          576
+        ],
+        "retryOnFail": true,
+        "typeVersion": 3
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "advanced": true,
+          "mergeByFields": {
+            "values": [
+              {
+                "field1": "threadId",
+                "field2": "threadId"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "8c67ba61-8fbd-4730-814d-1b1a56900b35",
+        "name": "Merge",
+        "type": "n8n-nodes-base.merge",
+        "position": [
+          1648,
+          576
+        ],
+        "typeVersion": 3.2
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const email = $input.item.json;\n\nfunction stripHtml(html) {\n  return html\n    .replace(/<(style|script|head)[\\s\\S]*?<\\/\\1>/gi, '')\n    .replace(/<br\\s*\\/?>|<\\/(p|div|tr|li|h\\d)>/gi, '\\n')\n    .replace(/<[^>]*>/g, ' ')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&')\n    .replace(/&#39;|&rsquo;/g, \"'\")\n    .replace(/&quot;/g, '\"');\n}\n\n// On garde l'historique cité : c'est lui qui contient le contexte du fil.\n// On retire seulement le bruit (préfixes >, lignes vides, boilerplate syndic).\nfunction cleanup(text) {\n  return text\n    .replace(/^[ \\t]*>+[ \\t]?/gm, '')\n    .replace(/^.*(Retrouvez notre centre d'aide|Êtes-vous satisfait|\\{\\{survey\\}\\}|Prendre rendez-vous|www\\.manda\\.fr).*$/gim, '')\n    .replace(/[ \\t]+/g, ' ')\n    .replace(/\\n\\s*\\n+/g, '\\n')\n    .trim();\n}\n\nconst MAX = 6000; // ~1 800 tokens, pour rester sous 20 000 tokens/min chez Mistral\n\nlet raw = email.text || (email.html ? stripHtml(email.html) : '');\nlet cleaned = cleanup(raw);\nif (cleaned.length > MAX) cleaned = cleaned.slice(0, MAX) + ' […]';\n\nreturn {\n  json: {\n    id: email.messageId || email.id || '',\n    subject: email.subject || '',\n    threadId: email.threadId || '',\n    internalDate: email.internalDate || '',\n    titre: email.subject || '',\n    email_complet: cleaned,\n    expediteur: email.from?.value?.[0]?.name || email.from?.value?.[0]?.address || '',\n    dateenvoi: email.date || ''\n  }\n};\n"
+        },
+        "id": "d0c0968e-544a-4071-891b-a02975f4be92",
+        "name": "Clean HTML email",
+        "type": "n8n-nodes-base.code",
+        "position": [
+          624,
+          576
+        ],
+        "typeVersion": 2
+      },
+      {
+        "parameters": {
+          "jsCode": "// Groupe par fil et ne garde que le dernier email : il contient déjà tout l'historique cité\nconst threads = {};\nfor (const it of $input.all()) {\n  const e = it.json;\n  (threads[e.threadId] = threads[e.threadId] || []).push(e);\n}\n\nreturn Object.entries(threads).map(([threadId, emails]) => {\n  emails.sort((a, b) => new Date(b.dateenvoi) - new Date(a.dateenvoi));\n  return { json: { threadId, nb_messages: emails.length, emails: [emails[0]] } };\n});\n"
+        },
+        "id": "10ff6079-a9e6-4de4-80c1-63a4f487b92b",
+        "name": "Consolidation par ThreadId",
+        "type": "n8n-nodes-base.code",
+        "position": [
+          848,
+          576
+        ],
+        "typeVersion": 2
+      },
+      {
+        "parameters": {
+          "jsCode": "const validatorInputs = $input.all();\nconst mergeOutputs = $('Parser du merge').all();\n\nreturn validatorInputs.map((item, index) => {\n  let text = item.json.output;\n  \n  // Parser la validation\n  text = text.replace(/```json/g, '');\n  text = text.replace(/```/g, '');\n  text = text.replace(/\\n/g, '');\n  text = text.trim();\n  \n  const start = text.indexOf('{');\n  const end = text.lastIndexOf('}') + 1;\n  const jsonStr = text.substring(start, end);\n  const validation = JSON.parse(jsonStr);\n  \n  // Récupère les données correspondantes du merge\n  const dataOriginal = mergeOutputs[index].json;\n  \n  return {\n    json: {\n      // Garde TOUTES les données originales\n      threadId: dataOriginal.threadId,\n      emails: dataOriginal.emails,\n      emails_texte_complet: dataOriginal.emails_texte_complet,\n      summary_texte: dataOriginal.summary_texte,\n      summary_json: dataOriginal.summary_json,\n      resume_seul: dataOriginal.resume_seul,\n      // Ajoute la validation\n      validation: validation.validation,\n      score_fidelite: validation.score_fidelite,\n      erreurs_critiques: validation.erreurs_critiques,\n      suggestions: validation.suggestions\n    }\n  };\n});"
+        },
+        "id": "57c5a534-cce4-48c4-8340-ef0ac44d6508",
+        "name": "Parser validateur",
+        "type": "n8n-nodes-base.code",
+        "position": [
+          2448,
+          576
+        ],
+        "typeVersion": 2
+      },
+      {
+        "parameters": {
+          "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  try {\n    let text = item.json.output;\n    \n    // Supprimer les balises markdown\n    text = text.replace(/```json/g, '');\n    text = text.replace(/```/g, '');\n    text = text.trim();\n    \n    // Extraire le JSON\n    const start = text.indexOf('{');\n    const end = text.lastIndexOf('}') + 1;\n    const jsonStr = text.substring(start, end);\n    \n    return { \n      json: JSON.parse(jsonStr) \n    };\n  } catch (e) {\n    console.error('Parse error:', e);\n    return {\n      json: {\n        error: 'Failed to parse',\n        raw: item.json.output\n      }\n    };\n  }\n});"
+        },
+        "id": "e2671919-9e80-43bf-a4fd-fa8851f2987a",
+        "name": "Réponse Résumeur",
+        "type": "n8n-nodes-base.code",
+        "position": [
+          1424,
+          448
+        ],
+        "typeVersion": 2
+      },
+      {
+        "parameters": {
+          "jsCode": "const items = $input.all();\nconst arr = v => Array.isArray(v) ? v : (v ? [v] : []);\n\nreturn items.map(item => {\n  const data = item.json;\n  const emails = data.emails || [];\n\n  const emailsFusionnes = emails.map((email, index) => `\nEmail ${index + 1} - ${email.expediteur} (${new Date(email.dateenvoi).toLocaleDateString('fr-FR')})\nSujet: ${email.subject}\n\n${email.email_complet}\n`).join('\\n---\\n');\n\n  const montants = arr(data.montants);\n  const summaryTexte = `\nTitre: ${data.titre || ''}\n\nProblème: ${data.probleme || ''}\n\nÉtat: ${data.etat || ''}\n\nAction suivante: ${data.action_suivante || ''}\n\nMontants: ${montants.length ? JSON.stringify(montants, null, 2) : 'Aucun'}\n\nEntreprises: ${arr(data.entreprises).join(', ') || 'Aucune'}\n\nDocuments: ${arr(data.documents).join(', ') || 'Aucun'}\n\nBlocage: ${data.blocage || 'Aucun'}\n`.trim();\n\n  return {\n    json: {\n      threadId: data.threadId,\n      emails,\n      emails_texte_complet: emailsFusionnes,\n      summary_texte: summaryTexte,\n      summary_json: data,\n      resume_seul: summaryTexte\n    }\n  };\n});\n"
+        },
+        "id": "482c4d50-9f39-49c2-95c6-f5fcb4a8e7eb",
+        "name": "Parser du merge",
+        "type": "n8n-nodes-base.code",
+        "position": [
+          1872,
+          576
+        ],
+        "typeVersion": 2
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Tu es un assistant syndic. Analyse ce fil d'emails et produis un résumé JSON structuré.\n\nCONTEXTE :\n- Copropriété PICA'SO, 8/18 rue Layla Zana, 93000 Bobigny (bâtiments A à E + ASL).\n- Manda est le syndic : ce n'est PAS une entreprise prestataire, ne le mets jamais dans \"entreprises\".\n- Chez Manda : Antoine Tursis (gestionnaire de copropriété), Sarah Lemoine (chargée d'interventions).\n- Membres du conseil syndical (CS) : Ghita Acharhabi, Isabelle Sene, Jeremy Saurel, Géraldine Thoorens.\n- Le rapport est lu par le CS. Dans \"action_suivante\", indique en priorité ce que le CS doit faire ; sinon qui doit agir et quoi.\n- Un email transféré (Fw/TR) par le syndic au CS est une demande d'avis ou de décision adressée au CS.\n- L'email fourni contient tout l'historique du fil, cité sous la signature : le plus récent est en haut, le plus ancien en bas. Lis-le en entier.\n- Vérifie la cohérence des dates : si deux dates se contredisent, signale-le dans \"probleme\" au lieu d'en choisir une.\n\nThreadId: {{ $json.threadId }}\nEmails: {{ JSON.stringify($json.emails, null, 2) }}\n\nRÈGLES :\n- Lis chronologiquement, identifie qui parle (syndic/copropriétaire/prestataire/CS)\n- Rédige à la 3ème personne (ex: \"Jeremy indique que...\")\n- Utilise dates exactes, jamais \"aujourd'hui/demain\"\n- N'invente rien, si doute → état \"en cours\"\n- Extrais TOUS montants (avec bâtiment A/B/C/D/E/ASL si mentionné), entreprises, documents\n- Le lecteur doit comprendre tout le contexte dans la phrase (il ne sait rien du sujet)\nExemple : \nMauvaise formulation (trop vague): \"Le CS a contacté PICHET concernant les caméras, une réponse est attendue\" \nBonne formulation : \"PICHET doit revenir vers le CS concernant la possibilité ou non de conserver les caméras\"\n\nVOCABULAIRE :\nCharges=dépenses, AG=Assemblée Générale, CS=Conseil Syndical, Lot=appartement, Parties communes=espaces partagés, SDC=syndicat des copropriétaires, ODJ=ordre du jour\n\nSORTIE (JSON uniquement, rien d'autre) :\n{\n  \"titre\": \"résumé en 1 phrase\",\n  \"probleme\": \"max 5 phrases, contexte complet\",\n  \"etat\": \"en cours|résolu|bloqué\",\n  \"action_suivante\": \"qui fait quoi + deadline si mentionnée\",\n  \"montants\": [\"montant + contexte + bât si précisé\"],\n  \"entreprises\": [\"noms\"],\n  \"documents\": [\"types\"],\n  \"blocage\": \"si explicite sinon vide\",\n  \"threadId\": \"{{ $json.threadId }}\"\n}\n\nSi info absente → \"\" ou []\n",
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "",
+            "batching": {
+              "batchSize": 1,
+              "delayBetweenBatches": 30000
+            }
+          }
+        },
+        "id": "30f682ad-28a0-44f8-a819-3a559c1beb7d",
+        "name": "AI Agent - Résumé",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "position": [
+          1072,
+          448
+        ],
+        "retryOnFail": true,
+        "typeVersion": 2.2
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Tu es un vérificateur de résumés d'emails de syndic.\n\nEMAILS ORIGINAUX :\n{{ $json.emails_texte_complet }}\n\nRÉSUMÉ À VÉRIFIER :\n{{ $json.summary_texte }}\n\nTa mission : note le résumé sur 10.\n\nDONNE DES POINTS SI :\n- Le résumé capture les idées principales (+4 points)\n- Les montants, dates et noms sont corrects (+3 points)  \n- Aucune information n'est inventée (+3 points)\n\nRETIRE DES POINTS SI :\n- Information inventée (absente des emails) → score maximum 4\n- Contresens grave (dit le contraire) → score maximum 3\n- Oubli d'un montant important → -2 points\n- Le contexte est manquant, la phrase est générique et ne décrit pas le problème → -2 points\n- Oubli d'une action critique → -1 point\n- Un nom est incorrect → score maximum 4\n   Ghita Acharhabi\n   Isabelle Sene\n   Jeremy Saurel\n   Géraldine Thoorens\n\nVALIDATION :\n- score ≥ 7 → validation true\n- score < 7 → validation false\n\nRéponds UNIQUEMENT avec ce format de JSON, rien d'autre :\n{\n  \"validation\": true,\n  \"score_fidelite\": 8,\n  \"erreurs_critiques\": [],\n  \"suggestions\": \"\"\n}\n\nSi tu trouves une erreur grave, mets-la dans erreurs_critiques. Sinon laisse le tableau vide.",
+          "options": {
+            "batching": {
+              "batchSize": 1,
+              "delayBetweenBatches": 30000
+            }
+          }
+        },
+        "id": "aaea9013-e30d-4cbd-b9f8-a6e42a3c488c",
+        "name": "AI Agent -valide la qualité",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "position": [
+          2096,
+          576
+        ],
+        "retryOnFail": true,
+        "typeVersion": 3
+      },
+      {
+        "parameters": {
+          "jsCode": "const corrections = $input.all();\nconst valides = $('Parser validateur').all();\n\nfunction parse(out) {\n  if (!out) return null;\n  try {\n    const t = String(out).replace(/```json|```/g, '');\n    const s = t.indexOf('{'), e = t.lastIndexOf('}');\n    if (s < 0 || e < 0) return null;\n    return JSON.parse(t.slice(s, e + 1));\n  } catch (err) { return null; }\n}\nconst pick = (o, keys) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== '') return o[k]; return undefined; };\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst list = v => Array.isArray(v) ? v.filter(Boolean) : (v && !/^aucun/i.test(String(v)) ? [v] : []);\n\nconst resumes = valides.map((v, i) => {\n  const base = v.json.summary_json || {};\n  const invalide = v.json.validation === false || v.json.validation === 'false';\n  // Le correcteur n'est utilisé que si le résumé a été invalidé ET qu'il renvoie un JSON exploitable\n  const corr = invalide ? parse(corrections[i]?.json.output) : null;\n  const s = corr || base;\n  const blocage = pick(s, ['blocage', 'Blocage']);\n  return {\n    titre: pick(s, ['titre', 'Titre']) || pick(base, ['titre']) || 'Sans titre',\n    probleme: pick(s, ['probleme', 'problème', 'Problème']) || '',\n    etat: String(pick(s, ['etat', 'état', 'État']) || ''),\n    action: pick(s, ['action_suivante', 'Action suivante']) || '',\n    montants: list(pick(s, ['montants', 'Montants'])).map(m => typeof m === 'object' ? [m.montant, m.contexte].filter(Boolean).join(' – ') : m),\n    entreprises: list(pick(s, ['entreprises', 'Entreprises'])),\n    documents: list(pick(s, ['documents', 'Documents'])),\n    blocage: blocage && !/^aucun/i.test(String(blocage)) ? blocage : '',\n    aVerifier: invalide && !corr,\n    score: v.json.score_fidelite\n  };\n});\n\n// Bloqué d'abord, puis en cours, puis résolu\nconst rang = e => /bloqu/i.test(e) ? 0 : /r[ée]solu/i.test(e) ? 2 : 1;\nresumes.sort((a, b) => rang(a.etat) - rang(b.etat));\n\nconst dateAujourdhui = new Date().toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Europe/Paris' });\nconst titreRapport = `Rapport syndic – ${dateAujourdhui}`;\n\nlet html = `<div style=\"font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto;\">\n  <h1 style=\"color: #0066cc;\">${esc(titreRapport)}</h1>\n  <p style=\"font-size: 16px; color: #666;\">${resumes.length} fil(s) de discussion</p>\n  <hr style=\"border: 1px solid #ddd; margin: 20px 0;\">`;\n\nfor (const r of resumes) {\n  let badge = '#ff9800';\n  if (rang(r.etat) === 0) badge = '#f44336';\n  if (rang(r.etat) === 2) badge = '#4caf50';\n\n  html += `\n  <div style=\"margin: 30px 0; padding: 20px; background: #f9f9f9; border-left: 4px solid #0066cc;\">\n    <h2 style=\"color: #333; margin: 0 0 10px 0;\">${esc(r.titre)}</h2>\n    <p style=\"margin: 10px 0;\"><span style=\"display: inline-block; padding: 4px 12px; background: ${badge}; color: white; border-radius: 4px; font-size: 12px; font-weight: bold;\">${esc(r.etat.toUpperCase() || 'EN COURS')}</span></p>`;\n  if (r.aVerifier) html += `<p style=\"color: #c62828; font-size: 13px;\">⚠️ Résumé à vérifier (score ${esc(r.score)}/10)</p>`;\n  if (r.probleme) html += `<p style=\"color: #555; line-height: 1.6;\">${esc(r.probleme)}</p>`;\n  if (r.action) html += `<p style=\"margin: 15px 0; padding: 10px; background: #fff3cd; border-left: 3px solid #ffc107;\"><strong>🎯 Action :</strong> ${esc(r.action)}</p>`;\n  if (r.montants.length) html += `<p style=\"margin: 10px 0;\"><strong>💰 Montants :</strong> ${r.montants.map(esc).join(' ; ')}</p>`;\n  if (r.entreprises.length) html += `<p style=\"margin: 10px 0;\"><strong>🏢 Entreprises :</strong> ${r.entreprises.map(esc).join(', ')}</p>`;\n  if (r.documents.length) html += `<p style=\"margin: 10px 0;\"><strong>📄 Documents :</strong> ${r.documents.map(esc).join(', ')}</p>`;\n  if (r.blocage) html += `<p style=\"margin: 15px 0; padding: 10px; background: #ffebee; border-left: 3px solid #f44336; color: #c62828;\"><strong>⚠️ Blocage :</strong> ${esc(r.blocage)}</p>`;\n  html += `</div>`;\n}\n\nhtml += `\n  <hr style=\"border: 1px solid #ddd; margin: 30px 0;\">\n  <p style=\"color: #999; font-size: 12px; text-align: center;\">Rapport généré automatiquement</p>\n</div>`;\n\nreturn [{ json: { titre: titreRapport, html, nb_threads: resumes.length } }];\n"
+        },
+        "id": "f5df068d-9cf0-4a21-9dbf-3a8cda586353",
+        "name": "Génération rapport html",
+        "type": "n8n-nodes-base.code",
+        "position": [
+          3024,
+          576
+        ],
+        "typeVersion": 2
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "L1cj8zzqMPX3njSG",
+            "cachedResultUrl": "/workflow/L1cj8zzqMPX3njSG",
+            "cachedResultName": "[global]Variables temps"
+          },
+          "workflowInputs": {
+            "value": {},
+            "mappingMode": "defineBelow"
+          },
+          "options": {}
+        },
+        "id": "32e2392a-4b97-4964-ba71-36eb8fadea51",
+        "name": "Call '[global]Variables temps'",
+        "type": "n8n-nodes-base.executeWorkflow",
+        "position": [
+          128,
+          544
+        ],
+        "typeVersion": 1.3
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-120b",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          1728,
+          864
+        ],
+        "id": "489c9e84-8c53-450f-b8b5-0e1668d7d0f8",
+        "name": "Groq Chat Model",
+        "credentials": {
+          "groqApi": {
+            "id": "HLVQ0HaGrZmSSzga",
+            "name": "Groq account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Schedule Trigger": {
+        "main": [
+          [
+            {
+              "node": "Call '[global]Variables temps'",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get many messages": {
+        "main": [
+          [
+            {
+              "node": "Clean HTML email",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent2": {
+        "main": [
+          [
+            {
+              "node": "Génération rapport html",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge": {
+        "main": [
+          [
+            {
+              "node": "Parser du merge",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Clean HTML email": {
+        "main": [
+          [
+            {
+              "node": "Consolidation par ThreadId",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Consolidation par ThreadId": {
+        "main": [
+          [
+            {
+              "node": "AI Agent - Résumé",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Parser validateur": {
+        "main": [
+          [
+            {
+              "node": "AI Agent2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Réponse Résumeur": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parser du merge": {
+        "main": [
+          [
+            {
+              "node": "AI Agent -valide la qualité",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent - Résumé": {
+        "main": [
+          [
+            {
+              "node": "Réponse Résumeur",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent -valide la qualité": {
+        "main": [
+          [
+            {
+              "node": "Parser validateur",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Génération rapport html": {
+        "main": [
+          [
+            {
+              "node": "Send a message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Call '[global]Variables temps'": {
+        "main": [
+          [
+            {
+              "node": "Get many messages",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent - Résumé",
+              "type": "ai_languageModel",
+              "index": 0
+            },
+            {
+              "node": "AI Agent -valide la qualité",
+              "type": "ai_languageModel",
+              "index": 0
+            },
+            {
+              "node": "AI Agent2",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Camille Admin",
+    "name": "Version a5943f95",
+    "description": "",
+    "autosaved": false
+  },
+  "activeVersionId": "a5943f95-3065-483b-9ae4-d209fbebecb0",
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Call '[global]Variables temps'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Clean HTML email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Génération rapport html",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Parser du merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean HTML email": {
+      "main": [
+        [
+          {
+            "node": "Consolidation par ThreadId",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consolidation par ThreadId": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Résumé",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Parser validateur": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réponse Résumeur": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser du merge": {
+      "main": [
+        [
+          {
+            "node": "AI Agent -valide la qualité",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Résumé": {
+      "main": [
+        [
+          {
+            "node": "Réponse Résumeur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent -valide la qualité": {
+      "main": [
+        [
+          {
+            "node": "Parser validateur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Génération rapport html": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call '[global]Variables temps'": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Résumé",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Agent -valide la qualité",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-08-13T17:27:48.361Z",
+  "id": "OBg3DbqrRs0oTShf",
+  "isArchived": false,
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "name": "[Perso Camille] Syndic rapport",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                2
+              ]
+            }
+          ]
+        }
+      },
+      "id": "410baa3b-b544-4b05-ba59-6f0144dac809",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -192,
+        560
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "simple": false,
+        "filters": {
+          "labelIds": [
+            "Label_1107215070567604782"
+          ],
+          "receivedAfter": "={{ $json.lastWeek }}"
+        },
+        "options": {}
+      },
+      "id": "dc8f7051-0033-4a56-aeaa-1dcc1c845fe4",
+      "name": "Get many messages",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        256,
+        560
+      ],
+      "webhookId": "362a49f9-0ea0-4114-9486-4500fd3b66c0",
+      "typeVersion": 2.1,
+      "alwaysOutputData": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5FjNZw1OOw8mvK1d",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "camille.bideau@gmail.com",
+        "subject": "={{ $json.titre }}",
+        "message": "={{ $json.html }}",
+        "options": {}
+      },
+      "id": "89d78d06-ecba-446d-8608-238cefff76df",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        3104,
+        560
+      ],
+      "webhookId": "70f9e7c0-87ff-4d10-a01a-1ca20a6141ef",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5FjNZw1OOw8mvK1d",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu corriges le résumé d'un fil d'emails de syndic (copropriété PICA'SO à Bobigny, syndic Manda). Le rapport est lu par le conseil syndical.\n\nRÉSUMÉ ACTUEL (JSON) :\n{{ JSON.stringify($json.summary_json) }}\n\nVALIDATION : score {{ $json.score_fidelite }}/10\nERREURS DÉTECTÉES :\n{{ JSON.stringify($json.erreurs_critiques) }}\n\nEMAILS ORIGINAUX :\n{{ $json.emails_texte_complet }}\n\nCONSIGNES :\n- Corrige UNIQUEMENT les erreurs listées, en t'appuyant sur les emails originaux.\n- N'invente aucune information.\n- S'il n'y a aucune erreur, renvoie le résumé actuel à l'identique.\n\nSORTIE : UNIQUEMENT le JSON complet, avec exactement les mêmes clés que le résumé actuel (titre, probleme, etat, action_suivante, montants, entreprises, documents, blocage, threadId). Aucun texte avant ou après, pas de balises markdown.\n",
+        "options": {
+          "batching": {
+            "batchSize": 1,
+            "delayBetweenBatches": 30000
+          }
+        }
+      },
+      "id": "99d93aa7-972d-46e0-b787-e06d974a294f",
+      "name": "AI Agent2",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        2528,
+        560
+      ],
+      "retryOnFail": true,
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "threadId",
+              "field2": "threadId"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8c67ba61-8fbd-4730-814d-1b1a56900b35",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        1504,
+        560
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const email = $input.item.json;\n\nfunction stripHtml(html) {\n  return html\n    .replace(/<(style|script|head)[\\s\\S]*?<\\/\\1>/gi, '')\n    .replace(/<br\\s*\\/?>|<\\/(p|div|tr|li|h\\d)>/gi, '\\n')\n    .replace(/<[^>]*>/g, ' ')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&')\n    .replace(/&#39;|&rsquo;/g, \"'\")\n    .replace(/&quot;/g, '\"');\n}\n\n// On garde l'historique cité : c'est lui qui contient le contexte du fil.\n// On retire seulement le bruit (préfixes >, lignes vides, boilerplate syndic).\nfunction cleanup(text) {\n  return text\n    .replace(/^[ \\t]*>+[ \\t]?/gm, '')\n    .replace(/^.*(Retrouvez notre centre d'aide|Êtes-vous satisfait|\\{\\{survey\\}\\}|Prendre rendez-vous|www\\.manda\\.fr).*$/gim, '')\n    .replace(/[ \\t]+/g, ' ')\n    .replace(/\\n\\s*\\n+/g, '\\n')\n    .trim();\n}\n\nconst MAX = 6000; // ~1 800 tokens, pour rester sous 20 000 tokens/min chez Mistral\n\nlet raw = email.text || (email.html ? stripHtml(email.html) : '');\nlet cleaned = cleanup(raw);\nif (cleaned.length > MAX) cleaned = cleaned.slice(0, MAX) + ' […]';\n\nreturn {\n  json: {\n    id: email.messageId || email.id || '',\n    subject: email.subject || '',\n    threadId: email.threadId || '',\n    internalDate: email.internalDate || '',\n    titre: email.subject || '',\n    email_complet: cleaned,\n    expediteur: email.from?.value?.[0]?.name || email.from?.value?.[0]?.address || '',\n    dateenvoi: email.date || ''\n  }\n};\n"
+      },
+      "id": "d0c0968e-544a-4071-891b-a02975f4be92",
+      "name": "Clean HTML email",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        480,
+        560
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Groupe par fil et ne garde que le dernier email : il contient déjà tout l'historique cité\nconst threads = {};\nfor (const it of $input.all()) {\n  const e = it.json;\n  (threads[e.threadId] = threads[e.threadId] || []).push(e);\n}\n\nreturn Object.entries(threads).map(([threadId, emails]) => {\n  emails.sort((a, b) => new Date(b.dateenvoi) - new Date(a.dateenvoi));\n  return { json: { threadId, nb_messages: emails.length, emails: [emails[0]] } };\n});\n"
+      },
+      "id": "10ff6079-a9e6-4de4-80c1-63a4f487b92b",
+      "name": "Consolidation par ThreadId",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        704,
+        560
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const validatorInputs = $input.all();\nconst mergeOutputs = $('Parser du merge').all();\n\nreturn validatorInputs.map((item, index) => {\n  let text = item.json.output;\n  \n  // Parser la validation\n  text = text.replace(/```json/g, '');\n  text = text.replace(/```/g, '');\n  text = text.replace(/\\n/g, '');\n  text = text.trim();\n  \n  const start = text.indexOf('{');\n  const end = text.lastIndexOf('}') + 1;\n  const jsonStr = text.substring(start, end);\n  const validation = JSON.parse(jsonStr);\n  \n  // Récupère les données correspondantes du merge\n  const dataOriginal = mergeOutputs[index].json;\n  \n  return {\n    json: {\n      // Garde TOUTES les données originales\n      threadId: dataOriginal.threadId,\n      emails: dataOriginal.emails,\n      emails_texte_complet: dataOriginal.emails_texte_complet,\n      summary_texte: dataOriginal.summary_texte,\n      summary_json: dataOriginal.summary_json,\n      resume_seul: dataOriginal.resume_seul,\n      // Ajoute la validation\n      validation: validation.validation,\n      score_fidelite: validation.score_fidelite,\n      erreurs_critiques: validation.erreurs_critiques,\n      suggestions: validation.suggestions\n    }\n  };\n});"
+      },
+      "id": "57c5a534-cce4-48c4-8340-ef0ac44d6508",
+      "name": "Parser validateur",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2304,
+        560
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  try {\n    let text = item.json.output;\n    \n    // Supprimer les balises markdown\n    text = text.replace(/```json/g, '');\n    text = text.replace(/```/g, '');\n    text = text.trim();\n    \n    // Extraire le JSON\n    const start = text.indexOf('{');\n    const end = text.lastIndexOf('}') + 1;\n    const jsonStr = text.substring(start, end);\n    \n    return { \n      json: JSON.parse(jsonStr) \n    };\n  } catch (e) {\n    console.error('Parse error:', e);\n    return {\n      json: {\n        error: 'Failed to parse',\n        raw: item.json.output\n      }\n    };\n  }\n});"
+      },
+      "id": "e2671919-9e80-43bf-a4fd-fa8851f2987a",
+      "name": "Réponse Résumeur",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1280,
+        432
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst arr = v => Array.isArray(v) ? v : (v ? [v] : []);\n\nreturn items.map(item => {\n  const data = item.json;\n  const emails = data.emails || [];\n\n  const emailsFusionnes = emails.map((email, index) => `\nEmail ${index + 1} - ${email.expediteur} (${new Date(email.dateenvoi).toLocaleDateString('fr-FR')})\nSujet: ${email.subject}\n\n${email.email_complet}\n`).join('\\n---\\n');\n\n  const montants = arr(data.montants);\n  const summaryTexte = `\nTitre: ${data.titre || ''}\n\nProblème: ${data.probleme || ''}\n\nÉtat: ${data.etat || ''}\n\nAction suivante: ${data.action_suivante || ''}\n\nMontants: ${montants.length ? JSON.stringify(montants, null, 2) : 'Aucun'}\n\nEntreprises: ${arr(data.entreprises).join(', ') || 'Aucune'}\n\nDocuments: ${arr(data.documents).join(', ') || 'Aucun'}\n\nBlocage: ${data.blocage || 'Aucun'}\n`.trim();\n\n  return {\n    json: {\n      threadId: data.threadId,\n      emails,\n      emails_texte_complet: emailsFusionnes,\n      summary_texte: summaryTexte,\n      summary_json: data,\n      resume_seul: summaryTexte\n    }\n  };\n});\n"
+      },
+      "id": "482c4d50-9f39-49c2-95c6-f5fcb4a8e7eb",
+      "name": "Parser du merge",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1728,
+        560
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es un assistant syndic. Analyse ce fil d'emails et produis un résumé JSON structuré.\n\nCONTEXTE :\n- Copropriété PICA'SO, 8/18 rue Layla Zana, 93000 Bobigny (bâtiments A à E + ASL).\n- Manda est le syndic : ce n'est PAS une entreprise prestataire, ne le mets jamais dans \"entreprises\".\n- Chez Manda : Antoine Tursis (gestionnaire de copropriété), Sarah Lemoine (chargée d'interventions).\n- Membres du conseil syndical (CS) : Ghita Acharhabi, Isabelle Sene, Jeremy Saurel, Géraldine Thoorens.\n- Le rapport est lu par le CS. Dans \"action_suivante\", indique en priorité ce que le CS doit faire ; sinon qui doit agir et quoi.\n- Un email transféré (Fw/TR) par le syndic au CS est une demande d'avis ou de décision adressée au CS.\n- L'email fourni contient tout l'historique du fil, cité sous la signature : le plus récent est en haut, le plus ancien en bas. Lis-le en entier.\n- Vérifie la cohérence des dates : si deux dates se contredisent, signale-le dans \"probleme\" au lieu d'en choisir une.\n\nThreadId: {{ $json.threadId }}\nEmails: {{ JSON.stringify($json.emails, null, 2) }}\n\nRÈGLES :\n- Lis chronologiquement, identifie qui parle (syndic/copropriétaire/prestataire/CS)\n- Rédige à la 3ème personne (ex: \"Jeremy indique que...\")\n- Utilise dates exactes, jamais \"aujourd'hui/demain\"\n- N'invente rien, si doute → état \"en cours\"\n- Extrais TOUS montants (avec bâtiment A/B/C/D/E/ASL si mentionné), entreprises, documents\n- Le lecteur doit comprendre tout le contexte dans la phrase (il ne sait rien du sujet)\nExemple : \nMauvaise formulation (trop vague): \"Le CS a contacté PICHET concernant les caméras, une réponse est attendue\" \nBonne formulation : \"PICHET doit revenir vers le CS concernant la possibilité ou non de conserver les caméras\"\n\nVOCABULAIRE :\nCharges=dépenses, AG=Assemblée Générale, CS=Conseil Syndical, Lot=appartement, Parties communes=espaces partagés, SDC=syndicat des copropriétaires, ODJ=ordre du jour\n\nSORTIE (JSON uniquement, rien d'autre) :\n{\n  \"titre\": \"résumé en 1 phrase\",\n  \"probleme\": \"max 5 phrases, contexte complet\",\n  \"etat\": \"en cours|résolu|bloqué\",\n  \"action_suivante\": \"qui fait quoi + deadline si mentionnée\",\n  \"montants\": [\"montant + contexte + bât si précisé\"],\n  \"entreprises\": [\"noms\"],\n  \"documents\": [\"types\"],\n  \"blocage\": \"si explicite sinon vide\",\n  \"threadId\": \"{{ $json.threadId }}\"\n}\n\nSi info absente → \"\" ou []\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "",
+          "batching": {
+            "batchSize": 1,
+            "delayBetweenBatches": 30000
+          }
+        }
+      },
+      "id": "30f682ad-28a0-44f8-a819-3a559c1beb7d",
+      "name": "AI Agent - Résumé",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        928,
+        432
+      ],
+      "retryOnFail": true,
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es un vérificateur de résumés d'emails de syndic.\n\nEMAILS ORIGINAUX :\n{{ $json.emails_texte_complet }}\n\nRÉSUMÉ À VÉRIFIER :\n{{ $json.summary_texte }}\n\nTa mission : note le résumé sur 10.\n\nDONNE DES POINTS SI :\n- Le résumé capture les idées principales (+4 points)\n- Les montants, dates et noms sont corrects (+3 points)  \n- Aucune information n'est inventée (+3 points)\n\nRETIRE DES POINTS SI :\n- Information inventée (absente des emails) → score maximum 4\n- Contresens grave (dit le contraire) → score maximum 3\n- Oubli d'un montant important → -2 points\n- Le contexte est manquant, la phrase est générique et ne décrit pas le problème → -2 points\n- Oubli d'une action critique → -1 point\n- Un nom est incorrect → score maximum 4\n   Ghita Acharhabi\n   Isabelle Sene\n   Jeremy Saurel\n   Géraldine Thoorens\n\nVALIDATION :\n- score ≥ 7 → validation true\n- score < 7 → validation false\n\nRéponds UNIQUEMENT avec ce format de JSON, rien d'autre :\n{\n  \"validation\": true,\n  \"score_fidelite\": 8,\n  \"erreurs_critiques\": [],\n  \"suggestions\": \"\"\n}\n\nSi tu trouves une erreur grave, mets-la dans erreurs_critiques. Sinon laisse le tableau vide.",
+        "options": {
+          "batching": {
+            "batchSize": 1,
+            "delayBetweenBatches": 30000
+          }
+        }
+      },
+      "id": "aaea9013-e30d-4cbd-b9f8-a6e42a3c488c",
+      "name": "AI Agent -valide la qualité",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1952,
+        560
+      ],
+      "retryOnFail": true,
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "jsCode": "const corrections = $input.all();\nconst valides = $('Parser validateur').all();\n\nfunction parse(out) {\n  if (!out) return null;\n  try {\n    const t = String(out).replace(/```json|```/g, '');\n    const s = t.indexOf('{'), e = t.lastIndexOf('}');\n    if (s < 0 || e < 0) return null;\n    return JSON.parse(t.slice(s, e + 1));\n  } catch (err) { return null; }\n}\nconst pick = (o, keys) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== '') return o[k]; return undefined; };\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst list = v => Array.isArray(v) ? v.filter(Boolean) : (v && !/^aucun/i.test(String(v)) ? [v] : []);\n\nconst resumes = valides.map((v, i) => {\n  const base = v.json.summary_json || {};\n  const invalide = v.json.validation === false || v.json.validation === 'false';\n  // Le correcteur n'est utilisé que si le résumé a été invalidé ET qu'il renvoie un JSON exploitable\n  const corr = invalide ? parse(corrections[i]?.json.output) : null;\n  const s = corr || base;\n  const blocage = pick(s, ['blocage', 'Blocage']);\n  return {\n    titre: pick(s, ['titre', 'Titre']) || pick(base, ['titre']) || 'Sans titre',\n    probleme: pick(s, ['probleme', 'problème', 'Problème']) || '',\n    etat: String(pick(s, ['etat', 'état', 'État']) || ''),\n    action: pick(s, ['action_suivante', 'Action suivante']) || '',\n    montants: list(pick(s, ['montants', 'Montants'])).map(m => typeof m === 'object' ? [m.montant, m.contexte].filter(Boolean).join(' – ') : m),\n    entreprises: list(pick(s, ['entreprises', 'Entreprises'])),\n    documents: list(pick(s, ['documents', 'Documents'])),\n    blocage: blocage && !/^aucun/i.test(String(blocage)) ? blocage : '',\n    aVerifier: invalide && !corr,\n    score: v.json.score_fidelite\n  };\n});\n\n// Bloqué d'abord, puis en cours, puis résolu\nconst rang = e => /bloqu/i.test(e) ? 0 : /r[ée]solu/i.test(e) ? 2 : 1;\nresumes.sort((a, b) => rang(a.etat) - rang(b.etat));\n\nconst dateAujourdhui = new Date().toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Europe/Paris' });\nconst titreRapport = `Rapport syndic – ${dateAujourdhui}`;\n\nlet html = `<div style=\"font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto;\">\n  <h1 style=\"color: #0066cc;\">${esc(titreRapport)}</h1>\n  <p style=\"font-size: 16px; color: #666;\">${resumes.length} fil(s) de discussion</p>\n  <hr style=\"border: 1px solid #ddd; margin: 20px 0;\">`;\n\nfor (const r of resumes) {\n  let badge = '#ff9800';\n  if (rang(r.etat) === 0) badge = '#f44336';\n  if (rang(r.etat) === 2) badge = '#4caf50';\n\n  html += `\n  <div style=\"margin: 30px 0; padding: 20px; background: #f9f9f9; border-left: 4px solid #0066cc;\">\n    <h2 style=\"color: #333; margin: 0 0 10px 0;\">${esc(r.titre)}</h2>\n    <p style=\"margin: 10px 0;\"><span style=\"display: inline-block; padding: 4px 12px; background: ${badge}; color: white; border-radius: 4px; font-size: 12px; font-weight: bold;\">${esc(r.etat.toUpperCase() || 'EN COURS')}</span></p>`;\n  if (r.aVerifier) html += `<p style=\"color: #c62828; font-size: 13px;\">⚠️ Résumé à vérifier (score ${esc(r.score)}/10)</p>`;\n  if (r.probleme) html += `<p style=\"color: #555; line-height: 1.6;\">${esc(r.probleme)}</p>`;\n  if (r.action) html += `<p style=\"margin: 15px 0; padding: 10px; background: #fff3cd; border-left: 3px solid #ffc107;\"><strong>🎯 Action :</strong> ${esc(r.action)}</p>`;\n  if (r.montants.length) html += `<p style=\"margin: 10px 0;\"><strong>💰 Montants :</strong> ${r.montants.map(esc).join(' ; ')}</p>`;\n  if (r.entreprises.length) html += `<p style=\"margin: 10px 0;\"><strong>🏢 Entreprises :</strong> ${r.entreprises.map(esc).join(', ')}</p>`;\n  if (r.documents.length) html += `<p style=\"margin: 10px 0;\"><strong>📄 Documents :</strong> ${r.documents.map(esc).join(', ')}</p>`;\n  if (r.blocage) html += `<p style=\"margin: 15px 0; padding: 10px; background: #ffebee; border-left: 3px solid #f44336; color: #c62828;\"><strong>⚠️ Blocage :</strong> ${esc(r.blocage)}</p>`;\n  html += `</div>`;\n}\n\nhtml += `\n  <hr style=\"border: 1px solid #ddd; margin: 30px 0;\">\n  <p style=\"color: #999; font-size: 12px; text-align: center;\">Rapport généré automatiquement</p>\n</div>`;\n\nreturn [{ json: { titre: titreRapport, html, nb_threads: resumes.length } }];\n"
+      },
+      "id": "f5df068d-9cf0-4a21-9dbf-3a8cda586353",
+      "name": "Génération rapport html",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2880,
+        560
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "L1cj8zzqMPX3njSG",
+          "cachedResultUrl": "/workflow/L1cj8zzqMPX3njSG",
+          "cachedResultName": "[global]Variables temps"
+        },
+        "workflowInputs": {
+          "value": {},
+          "mappingMode": "defineBelow"
+        },
+        "options": {}
+      },
+      "id": "32e2392a-4b97-4964-ba71-36eb8fadea51",
+      "name": "Call '[global]Variables temps'",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        32,
+        560
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        656
+      ],
+      "id": "489c9e84-8c53-450f-b8b5-0e1668d7d0f8",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "HLVQ0HaGrZmSSzga",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "fg7LM2HGr5nJOPZX"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-08-13T17:27:48.361Z",
+      "createdAt": "2026-08-13T17:27:48.361Z",
+      "role": "workflow:owner",
+      "workflowId": "OBg3DbqrRs0oTShf",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": {
+    "node:Schedule Trigger": {
+      "recurrenceRules": []
+    }
+  },
+  "tags": [
+    {
+      "updatedAt": "2025-11-26T21:50:45.750Z",
+      "createdAt": "2025-11-26T21:50:45.750Z",
+      "id": "bVdv5uZuvSz9pfPC",
+      "name": "OK"
+    },
+    {
+      "updatedAt": "2025-12-03T14:44:48.317Z",
+      "createdAt": "2025-12-03T14:44:48.317Z",
+      "id": "82sur1uQrVPQybew",
+      "name": "Administratif"
+    }
+  ],
+  "triggerCount": 1,
+  "updatedAt": "2026-12-01T12:34:22.962Z",
+  "versionId": "a21e3530-645f-4e5b-824b-67a411fbedf8"
+}
