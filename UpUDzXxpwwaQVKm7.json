@@ -1,0 +1,1310 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Schedule - 8h/jour": {
+      "main": [
+        [
+          {
+            "node": "Sheet - Lire les URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exécution manuelle": {
+      "main": [
+        [
+          {
+            "node": "Sheet - Lire les URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheet - Lire les URLs": {
+      "main": [
+        [
+          {
+            "node": "Préparer les URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer les URLs": {
+      "main": [
+        [
+          {
+            "node": "URLs à traiter ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "URLs à traiter ?": {
+      "main": [
+        [
+          {
+            "node": "Apify - Lancer le run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Apify - Lancer le run": {
+      "main": [
+        [
+          {
+            "node": "Attente 15s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attente 15s": {
+      "main": [
+        [
+          {
+            "node": "Apify - Statut du run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify - Statut du run": {
+      "main": [
+        [
+          {
+            "node": "Run terminé ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run terminé ?": {
+      "main": [
+        [
+          {
+            "node": "Run réussi ?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Attente 15s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run réussi ?": {
+      "main": [
+        [
+          {
+            "node": "Apify - Récupérer les vidéos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Préparer erreurs run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify - Récupérer les vidéos": {
+      "main": [
+        [
+          {
+            "node": "Normaliser les vidéos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliser les vidéos": {
+      "main": [
+        [
+          {
+            "node": "Router items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router items": {
+      "main": [
+        [
+          {
+            "node": "Chemin analyse ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chemin analyse ?": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Analyse food",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Préparer erreurs items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Analyse food": {
+      "main": [
+        [
+          {
+            "node": "Préparer la mise à jour",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "xAI - grok-3-mini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Analyse food",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent - Analyse food",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer la mise à jour": {
+      "main": [
+        [
+          {
+            "node": "Sheet - Écrire les résultats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer erreurs items": {
+      "main": [
+        [
+          {
+            "node": "Sheet - Écrire les résultats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer erreurs run": {
+      "main": [
+        [
+          {
+            "node": "Sheet - Écrire erreurs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-09-22T14:55:20.307Z",
+  "id": "UpUDzXxpwwaQVKm7",
+  "isArchived": true,
+  "meta": null,
+  "name": "TikTok Food - Scraping + Analyse IA",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000001",
+      "name": "Schedule - 8h/jour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1808,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b1f0a100-0001-4001-8001-000000000002",
+      "name": "Exécution manuelle",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1808,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup (à faire 1 fois)\n\n**Google Sheet** — mêmes colonnes en entrée et sortie :\n\n| Col | Rôle |\n|---|---|\n| URL | lien TikTok (à traiter si Statut vide / ≠ traitée) |\n| Statut | vide → à traiter ; `traitée` ; `erreur` |\n| Date_analyse | workflow |\n| Sujet | IA |\n| Hook_texte | IA |\n| Hook_type | IA |\n| Etapes_recette | IA (JSON) |\n| Format | IA |\n| Cible | IA |\n| Originalite | IA |\n| Criteres_succes | IA |\n| Score_viralite | IA (0-100) |\n| Points_forts / Axes_amelioration | IA |\n| Play_count / Like_count / Comment_count / Share_count | Apify |\n| Lien_video | Apify |\n| Lien_fichier_video | Apify KV |\n| Transcript | Apify |\n| Note_erreur | erreurs |\n\n**Credentials n8n**\n1. `Apify API Token` — header Auth : nom `Authorization`, valeur `Bearer apify_api_...`\n2. `Google Sheets Camille` — OAuth Google\n3. `xAI (OpenAI compatible)` — type OpenAI, Base URL `https://api.x.ai/v1`, clé xAI ; modèle **grok-3-mini**\n\nSélectionner le **document Google Sheet** dans les 2 nœuds Sheets.\n\n**Coûts Apify** : ~0,003–0,0125 $/vidéo + vidéo download + transcription ~0,048 $/min\n\n**Déclencheurs** : manuel + cron 8h/jour.",
+        "height": 460,
+        "width": 560
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000003",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1856,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1jlAOveMp_I4Lw17Mijph7rwET78erusIxdJh4FUEdQI",
+          "mode": "list",
+          "cachedResultName": "Liste Url TikTok",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jlAOveMp_I4Lw17Mijph7rwET78erusIxdJh4FUEdQI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jlAOveMp_I4Lw17Mijph7rwET78erusIxdJh4FUEdQI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000004",
+      "name": "Sheet - Lire les URLs",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -1568,
+        80
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "j18Ymuvtw5Nk0Fb7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst rowMap = [];\nconst seen = new Set();\n\nfor (const item of items) {\n  const row = item.json;\n  const url = String(row.URL || row.url || row.Url || '').trim();\n  if (!url) continue;\n\n  const statut = String(row.Statut || row.statut || '').trim().toLowerCase();\n  if (statut === 'traitée' || statut === 'traitee' || statut === 'ok' || statut === 'erreur') continue;\n  if (!url.includes('tiktok.com')) continue;\n  if (seen.has(url)) continue;\n\n  seen.add(url);\n  rowMap.push({\n    url,\n    row_number: row.row_number ?? null\n  });\n}\n\nreturn [{\n  json: {\n    count: rowMap.length,\n    postURLs: rowMap.map((r) => r.url),\n    rowMap\n  }\n}];"
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000005",
+      "name": "Préparer les URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c2a10000-0001-4001-8001-000000000001",
+              "leftValue": "={{ $json.count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000006",
+      "name": "URLs à traiter ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1120,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/S5h7zRLfKFEr8pdj7/runs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "apifyMcpOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "waitForFinish",
+              "value": "0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ postURLs: $json.postURLs, scrapeRelatedVideos: false, resultsPerPage: 1, shouldDownloadVideos: true, shouldDownloadCovers: true, downloadSubtitlesOptions: \"TRANSCRIBE_ALL_VIDEOS\", shouldDownloadSlideshowImages: false, videoKvStoreIdOrName: \"tiktok-food\" }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000007",
+      "name": "Apify - Lancer le run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -896,
+        80
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_APIFY_TOKEN",
+          "name": "Apify API Token"
+        },
+        "apifyMcpOAuth2Api": {
+          "id": "wq77sfY34xGmicPh",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000008",
+      "name": "Attente 15s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -688,
+        80
+      ],
+      "webhookId": "0cfd070c-1843-4326-ba89-15b7b1ab7870"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $('Apify - Lancer le run').first().json.data.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000009",
+      "name": "Apify - Statut du run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -464,
+        80
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_APIFY_TOKEN",
+          "name": "Apify API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "c2a10000-0001-4001-8001-000000000002",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "in",
+                "values": [
+                  "SUCCEEDED",
+                  "FAILED",
+                  "ABORTED",
+                  "TIMED-OUT"
+                ]
+              }
+            },
+            {
+              "id": "c2a10000-0001-4001-8001-000000000003",
+              "leftValue": "={{ Date.now() - new Date($('Apify - Lancer le run').first().json.data.startedAt).getTime() > 1200000 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1f0a100-0001-4001-8001-00000000000a",
+      "name": "Run terminé ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c2a10000-0001-4001-8001-000000000004",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "SUCCEEDED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1f0a100-0001-4001-8001-00000000000b",
+      "name": "Run réussi ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.apify.com/v2/datasets/{{ $('Apify - Lancer le run').first().json.data.defaultDatasetId }}/items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "clean",
+              "value": "true"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            },
+            {
+              "name": "attachment",
+              "value": "false"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "b1f0a100-0001-4001-8001-00000000000c",
+      "name": "Apify - Récupérer les vidéos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        208,
+        -144
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_APIFY_TOKEN",
+          "name": "Apify API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rowMap = $('Préparer les URLs').first().json.rowMap || [];\nconst byId = new Map();\nconst byUrl = new Map();\n\nfunction videoIdOf(value) {\n  if (!value) return null;\n  const m = String(value).match(/\\/video\\/(\\d+)/);\n  return m ? m[1] : null;\n}\n\nfor (const row of rowMap) {\n  const id = videoIdOf(row.url);\n  if (id) byId.set(id, row);\n  byUrl.set(row.url, row);\n}\n\nfunction pick(source, keys) {\n  for (const key of keys) {\n    if (source && source[key] !== undefined && source[key] !== null && source[key] !== '') {\n      return source[key];\n    }\n  }\n  return null;\n}\n\nfunction firstText(value) {\n  if (!value) return '';\n  if (Array.isArray(value)) return value.filter(Boolean).join(' ');\n  return String(value);\n}\n\nconst items = $input.all();\nconst output = [];\n\nfor (const item of items) {\n  const video = item.json || {};\n\n  if (video.errorCode) {\n    const errUrl = video.url || video.input || '';\n    const errRow = byUrl.get(errUrl) || byId.get(videoIdOf(errUrl));\n    output.push({\n      json: {\n        error: true,\n        note_erreur: video.error || video.errorCode,\n        row_number: errRow ? errRow.row_number : null,\n        url_source: errUrl\n      }\n    });\n    continue;\n  }\n\n  const webVideoUrl = pick(video, ['webVideoUrl', 'web_video_url', 'videoUrl', 'url']) || '';\n  const id = videoIdOf(webVideoUrl) || (video.id ? String(video.id) : null);\n  const row = (id && byId.get(id)) || byUrl.get(webVideoUrl) || null;\n\n  const authorMeta = video.authorMeta || video.author_meta || {};\n  const videoMeta = video.videoMeta || video.video_meta || {};\n  const musicMeta = video.musicMeta || video.music_meta || {};\n  const hashtags = Array.isArray(video.hashtags)\n    ? video.hashtags.map((h) => (typeof h === 'string' ? h : h.name || h.title || '')).filter(Boolean)\n    : [];\n\n  let transcript = firstText(pick(video, ['transcript', 'Transcript', 'transcription', 'textTranscript', 'subtitleText', 'subtitlesText']));\n  if (!transcript && Array.isArray(video.subtitles)) {\n    transcript = video.subtitles.map((s) => (typeof s === 'string' ? s : s.text || '')).filter(Boolean).join(' ');\n  }\n\n  const fileVideo = pick(video, ['videoDownloadUrl', 'video_download_url', 'downloadedVideoUrl', 'videoFileUrl', 'video_url'])\n    || (video.video ? String(video.video) : '');\n\n  const caption = firstText(pick(video, ['text', 'caption', 'desc', 'description']));\n  const playCount = Number(video.playCount ?? video.play_count ?? 0) || 0;\n  const diggCount = Number(video.diggCount ?? video.digg_count ?? video.likeCount ?? 0) || 0;\n  const commentCount = Number(video.commentCount ?? video.comment_count ?? 0) || 0;\n  const shareCount = Number(video.shareCount ?? video.share_count ?? 0) || 0;\n  const duration = Number(videoMeta.duration ?? video.duration ?? 0) || 0;\n  const authorName = authorMeta.name || authorMeta.uniqueId || video.author || '';\n\n  const analyseInput = [\n    'Lien : ' + (webVideoUrl || 'inconnu'),\n    'Auteur : ' + authorName,\n    'Légende : ' + (caption || '(vide)'),\n    'Hashtags : ' + (hashtags.length ? hashtags.map((h) => '#' + String(h).replace(/^#/, '')).join(' ') : '(aucun)'),\n    'Durée (s) : ' + duration,\n    'Musique : ' + (musicMeta.musicName || 'inconnue'),\n    'Transcription vidéo : ' + (transcript || '(non disponible)'),\n    'Vues : ' + playCount,\n    'Likes : ' + diggCount,\n    'Commentaires : ' + commentCount,\n    'Partages : ' + shareCount,\n    'Date : ' + (video.createTimeISO || video.create_time || '')\n  ].join('\\n');\n\n  output.push({\n    json: {\n      error: false,\n      row_number: row ? row.row_number : null,\n      url_source: row ? row.url : webVideoUrl,\n      web_video_url: webVideoUrl,\n      lien_fichier_video: fileVideo || '',\n      transcript: transcript || '',\n      caption: caption || '',\n      hashtags,\n      auteur: authorName,\n      duree_s: duration,\n      play_count: playCount,\n      like_count: diggCount,\n      comment_count: commentCount,\n      share_count: shareCount,\n      create_time: video.createTimeISO || video.create_time || '',\n      analyse_input: analyseInput\n    }\n  });\n}\n\nif (output.length === 0) {\n  return [{ json: { error: true, row_number: null, url_source: '', note_erreur: 'Dataset Apify vide' } }];\n}\n\nreturn output;"
+      },
+      "id": "b1f0a100-0001-4001-8001-00000000000d",
+      "name": "Normaliser les vidéos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst output = [];\n\nfor (const item of items) {\n  const v = item.json;\n\n  if (v.error) {\n    if (v.row_number !== null && v.row_number !== undefined) {\n      output.push({\n        json: {\n          path: 'error',\n          row_number: v.row_number,\n          note_erreur: v.note_erreur || 'Erreur scraping item',\n          url_source: v.url_source || ''\n        }\n      });\n    }\n    continue;\n  }\n\n  if (v.row_number === null || v.row_number === undefined) continue;\n\n  output.push({\n    json: {\n      path: 'analyse',\n      error: false,\n      row_number: v.row_number,\n      metrics: v\n    }\n  });\n}\n\nif (output.length === 0) {\n  return [{ json: { path: 'none', error: true, row_number: null, note_erreur: 'aucune ligne exploitable' } }];\n}\n\nreturn output;"
+      },
+      "id": "b1f0a100-0001-4001-8001-00000000000e",
+      "name": "Router items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c2a10000-0001-4001-8001-000000000005",
+              "leftValue": "={{ $json.path }}",
+              "rightValue": "analyse",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1f0a100-0001-4001-8001-00000000000f",
+      "name": "Chemin analyse ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        864,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es un analyste senior en contenu food TikTok. Tu décris précisément une vidéo et tu en détermines les critères de succès.\n\nDONNÉES VIDÉO :\n{{ $json.metrics.analyse_input }}\n\nCONSIGNES :\n- Analyse la vidéo à partir de la légende, de la transcription, des hashtags et des métriques.\n- Identifie le hook (première accroche : texte/dit/visuel), son type et sa force.\n- Liste les étapes de la recette dans l'ordre (liste vide si ce n'est pas une recette).\n- Définis le sujet, le format, la cible et l'originalité.\n- Détermine des critères de succès concrets : seuils quantitatifs plausibles (vues, likes, taux d'engagement), signaux qualitatifs (retour cuisine, sauvegarde, commentaires recette) et un verdict de potentiel viral.\n- Donne un score_viralite de 0 à 100, des points forts et des axes d'amélioration.\n- Tout en français, factuel, sans inventer d'info absente (chaine vide ou []).\n- Sans transcription, déduis prudemment de la légende.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000010",
+      "name": "AI Agent - Analyse food",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        -224
+      ],
+      "retryOnFail": true,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"sujet\": \"string\",\n  \"hook\": {\n    \"texte\": \"string\",\n    \"type\": \"question|affirmation|visuel choc|résultat final|autre\",\n    \"force\": \"faible|moyen|fort\"\n  },\n  \"etapes_recette\": [\"string\"],\n  \"format\": \"recette rapide|test produit|tutorial|vlog|autre\",\n  \"cible\": \"string\",\n  \"originalite\": \"string\",\n  \"criteres_succes\": {\n    \"seuils_quantitatifs\": \"string\",\n    \"signaux_qualitatifs\": \"string\",\n    \"verdict_potentiel\": \"string\"\n  },\n  \"score_viralite\": 75,\n  \"points_forts\": [\"string\"],\n  \"axes_amelioration\": [\"string\"]\n}"
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000011",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1328,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "grok-3-mini"
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000012",
+      "name": "xAI - grok-3-mini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        240
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_XAI_KEY",
+          "name": "xAI (OpenAI compatible)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $('Chemin analyse ?').item.json;\nconst agentPayload = $input.first().json;\nconst agentOut = agentPayload.output !== undefined ? agentPayload.output : agentPayload;\nconst metrics = (source && source.metrics) || {};\nconst parser = (agentOut && typeof agentOut === 'object') ? agentOut : {};\n\nfunction asText(value) {\n  if (value === null || value === undefined) return '';\n  if (Array.isArray(value)) return JSON.stringify(value);\n  if (typeof value === 'object') return JSON.stringify(value);\n  return String(value);\n}\n\nconst hook = parser.hook || {};\nconst criteres = parser.criteres_succes || {};\nconst score = Number(parser.score_viralite);\n\nreturn [{\n  json: {\n    row_number: source.row_number,\n    statut: 'traitée',\n    date_analyse: new Date().toISOString(),\n    sujet: asText(parser.sujet),\n    hook_texte: asText(hook.texte),\n    hook_type: asText(hook.type),\n    etapes_recette: asText(parser.etapes_recette || []),\n    format: asText(parser.format),\n    cible: asText(parser.cible),\n    originalite: asText(parser.originalite),\n    criteres_succes: [\n      'Seuils : ' + asText(criteres.seuils_quantitatifs),\n      'Signaux : ' + asText(criteres.signaux_qualitatifs),\n      'Verdict : ' + asText(criteres.verdict_potentiel)\n    ].join(' | '),\n    score_viralite: Number.isFinite(score) ? score : '',\n    points_forts: asText(parser.points_forts || []),\n    axes_amelioration: asText(parser.axes_amelioration || []),\n    play_count: metrics.play_count ?? '',\n    like_count: metrics.like_count ?? '',\n    comment_count: metrics.comment_count ?? '',\n    share_count: metrics.share_count ?? '',\n    lien_video: metrics.web_video_url || metrics.url_source || '',\n    lien_fichier_video: metrics.lien_fichier_video || '',\n    transcript: metrics.transcript || '',\n    note_erreur: ''\n  }\n}];"
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000013",
+      "name": "Préparer la mise à jour",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst updates = [];\n\nfor (const item of items) {\n  const v = item.json;\n  if (v.row_number === null || v.row_number === undefined) continue;\n  if (v.path === 'none') continue;\n  if (v.path !== 'error') continue;\n\n  updates.push({\n    json: {\n      row_number: v.row_number,\n      statut: 'erreur',\n      date_analyse: new Date().toISOString(),\n      sujet: '',\n      hook_texte: '',\n      hook_type: '',\n      etapes_recette: '',\n      format: '',\n      cible: '',\n      originalite: '',\n      criteres_succes: '',\n      score_viralite: '',\n      points_forts: '',\n      axes_amelioration: '',\n      play_count: '',\n      like_count: '',\n      comment_count: '',\n      share_count: '',\n      lien_video: v.url_source || '',\n      lien_fichier_video: '',\n      transcript: '',\n      note_erreur: v.note_erreur || 'Erreur item'\n    }\n  });\n}\n\nif (updates.length === 0) return [];\nreturn updates;"
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000014",
+      "name": "Préparer erreurs items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1056,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const start = $('Apify - Lancer le run').first().json;\nconst statutRun = start.data && start.data.status ? start.data.status : 'INCONNU';\nconst rowMap = $('Préparer les URLs').first().json.rowMap || [];\nconst updates = [];\n\nfor (const row of rowMap) {\n  if (row.row_number === null || row.row_number === undefined) continue;\n  updates.push({\n    json: {\n      row_number: row.row_number,\n      statut: 'erreur',\n      date_analyse: new Date().toISOString(),\n      sujet: '',\n      hook_texte: '',\n      hook_type: '',\n      etapes_recette: '',\n      format: '',\n      cible: '',\n      originalite: '',\n      criteres_succes: '',\n      score_viralite: '',\n      points_forts: '',\n      axes_amelioration: '',\n      play_count: '',\n      like_count: '',\n      comment_count: '',\n      share_count: '',\n      lien_video: row.url,\n      lien_fichier_video: '',\n      transcript: '',\n      note_erreur: 'Run Apify ' + statutRun + ' (' + (start.data.id || '') + ')'\n    }\n  });\n}\n\nif (updates.length === 0) return [];\nreturn updates;"
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000015",
+      "name": "Préparer erreurs run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1jlAOveMp_I4Lw17Mijph7rwET78erusIxdJh4FUEdQI",
+          "mode": "list",
+          "cachedResultName": "Liste Url  compte TikTok",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jlAOveMp_I4Lw17Mijph7rwET78erusIxdJh4FUEdQI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "=https://docs.google.com/spreadsheets/d/1jlAOveMp_I4Lw17Mijph7rwET78erusIxdJh4FUEdQI/edit?gid=1910983436#gid=1910983436",
+          "mode": "url"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.row_number }}",
+            "Statut": "={{ $json.statut }}",
+            "Date_analyse": "={{ $json.date_analyse }}",
+            "Sujet": "={{ $json.sujet }}",
+            "Hook_texte": "={{ $json.hook_texte }}",
+            "Hook_type": "={{ $json.hook_type }}",
+            "Etapes_recette": "={{ $json.etapes_recette }}",
+            "Format": "={{ $json.format }}",
+            "Cible": "={{ $json.cible }}",
+            "Originalite": "={{ $json.originalite }}",
+            "Criteres_succes": "={{ $json.criteres_succes }}",
+            "Score_viralite": "={{ $json.score_viralite }}",
+            "Points_forts": "={{ $json.points_forts }}",
+            "Axes_amelioration": "={{ $json.axes_amelioration }}",
+            "Play_count": "={{ $json.play_count }}",
+            "Like_count": "={{ $json.like_count }}",
+            "Comment_count": "={{ $json.comment_count }}",
+            "Share_count": "={{ $json.share_count }}",
+            "Lien_video": "={{ $json.lien_video }}",
+            "Lien_fichier_video": "={{ $json.lien_fichier_video }}",
+            "Transcript": "={{ $json.transcript }}",
+            "Note_erreur": "={{ $json.note_erreur }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": true,
+              "defaultMatch": true,
+              "display": false,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Statut",
+              "displayName": "Statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Date_analyse",
+              "displayName": "Date_analyse",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Sujet",
+              "displayName": "Sujet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Hook_texte",
+              "displayName": "Hook_texte",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Hook_type",
+              "displayName": "Hook_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Etapes_recette",
+              "displayName": "Etapes_recette",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Format",
+              "displayName": "Format",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Cible",
+              "displayName": "Cible",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Originalite",
+              "displayName": "Originalite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Criteres_succes",
+              "displayName": "Criteres_succes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Score_viralite",
+              "displayName": "Score_viralite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Points_forts",
+              "displayName": "Points_forts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Axes_amelioration",
+              "displayName": "Axes_amelioration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Play_count",
+              "displayName": "Play_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Like_count",
+              "displayName": "Like_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Comment_count",
+              "displayName": "Comment_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Share_count",
+              "displayName": "Share_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Lien_video",
+              "displayName": "Lien_video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Lien_fichier_video",
+              "displayName": "Lien_fichier_video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Transcript",
+              "displayName": "Transcript",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Note_erreur",
+              "displayName": "Note_erreur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000016",
+      "name": "Sheet - Écrire les résultats",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        1584,
+        -144
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "j18Ymuvtw5Nk0Fb7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1jlAOveMp_I4Lw17Mijph7rwET78erusIxdJh4FUEdQI",
+          "mode": "list",
+          "cachedResultName": "Liste Url  compte TikTok",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jlAOveMp_I4Lw17Mijph7rwET78erusIxdJh4FUEdQI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 33551822,
+          "mode": "list",
+          "cachedResultName": "Erreurs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jlAOveMp_I4Lw17Mijph7rwET78erusIxdJh4FUEdQI/edit#gid=33551822"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.row_number }}",
+            "Statut": "={{ $json.statut }}",
+            "Date_analyse": "={{ $json.date_analyse }}",
+            "Sujet": "={{ $json.sujet }}",
+            "Hook_texte": "={{ $json.hook_texte }}",
+            "Hook_type": "={{ $json.hook_type }}",
+            "Etapes_recette": "={{ $json.etapes_recette }}",
+            "Format": "={{ $json.format }}",
+            "Cible": "={{ $json.cible }}",
+            "Originalite": "={{ $json.originalite }}",
+            "Criteres_succes": "={{ $json.criteres_succes }}",
+            "Score_viralite": "={{ $json.score_viralite }}",
+            "Points_forts": "={{ $json.points_forts }}",
+            "Axes_amelioration": "={{ $json.axes_amelioration }}",
+            "Play_count": "={{ $json.play_count }}",
+            "Like_count": "={{ $json.like_count }}",
+            "Comment_count": "={{ $json.comment_count }}",
+            "Share_count": "={{ $json.share_count }}",
+            "Lien_video": "={{ $json.lien_video }}",
+            "Lien_fichier_video": "={{ $json.lien_fichier_video }}",
+            "Transcript": "={{ $json.transcript }}",
+            "Note_erreur": "={{ $json.note_erreur }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": true,
+              "defaultMatch": true,
+              "display": false,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Statut",
+              "displayName": "Statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Date_analyse",
+              "displayName": "Date_analyse",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Sujet",
+              "displayName": "Sujet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Hook_texte",
+              "displayName": "Hook_texte",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Hook_type",
+              "displayName": "Hook_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Etapes_recette",
+              "displayName": "Etapes_recette",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Format",
+              "displayName": "Format",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Cible",
+              "displayName": "Cible",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Originalite",
+              "displayName": "Originalite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Criteres_succes",
+              "displayName": "Criteres_succes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Score_viralite",
+              "displayName": "Score_viralite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Points_forts",
+              "displayName": "Points_forts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Axes_amelioration",
+              "displayName": "Axes_amelioration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Play_count",
+              "displayName": "Play_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Like_count",
+              "displayName": "Like_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Comment_count",
+              "displayName": "Comment_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Share_count",
+              "displayName": "Share_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Lien_video",
+              "displayName": "Lien_video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Lien_fichier_video",
+              "displayName": "Lien_fichier_video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Transcript",
+              "displayName": "Transcript",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Note_erreur",
+              "displayName": "Note_erreur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b1f0a100-0001-4001-8001-000000000017",
+      "name": "Sheet - Écrire erreurs",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        432,
+        48
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "j18Ymuvtw5Nk0Fb7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        480
+      ],
+      "id": "5fc3f07a-6b1f-42c8-b36b-4ff0226b9d78",
+      "name": "Sticky Note"
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-09-22T14:55:20.307Z",
+      "createdAt": "2026-09-22T14:55:20.307Z",
+      "role": "workflow:owner",
+      "workflowId": "UpUDzXxpwwaQVKm7",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-03T13:59:48.650Z",
+  "versionId": "84d91947-58cc-4ccb-bb20-a50c708d863b"
+}
