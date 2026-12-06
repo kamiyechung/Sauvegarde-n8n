@@ -1,0 +1,583 @@
+{
+  "active": true,
+  "activeVersion": {
+    "updatedAt": "2026-12-04T13:42:46.655Z",
+    "createdAt": "2026-12-04T13:42:46.655Z",
+    "versionId": "4a4c1fc7-e224-45aa-bfb8-bd9fe86fea51",
+    "workflowId": "StHjDnWayuHuNLq5",
+    "nodes": [
+      {
+        "id": "427c0c6e-39e3-4008-b5c5-7a4ac6d20188",
+        "name": "Chaque 1er du mois à 8h",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "cronExpression",
+                "expression": "0 8 1 * *"
+              }
+            ]
+          }
+        },
+        "typeVersion": 1.1
+      },
+      {
+        "id": "e553f578-8f92-453f-9af2-25a5e3ef9554",
+        "name": "1. Récupérer les baux actifs",
+        "type": "n8n-nodes-base.notion",
+        "position": [
+          448,
+          0
+        ],
+        "parameters": {
+          "filters": {
+            "conditions": [
+              {
+                "key": "Etat|select",
+                "condition": "equals",
+                "selectValue": "Actif"
+              }
+            ]
+          },
+          "options": {},
+          "resource": "databasePage",
+          "operation": "getAll",
+          "databaseId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "20102d84-a064-80f3-9e55-c3721c4e1440",
+            "cachedResultUrl": "https://www.notion.so/20102d84a06480f39e55c3721c4e1440",
+            "cachedResultName": "Baux"
+          },
+          "filterType": "manual"
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "mqDw3eY4CiVoVKNf",
+            "name": "Notion account"
+          }
+        },
+        "typeVersion": 2
+      },
+      {
+        "id": "91e09f6a-6c56-4def-a707-9b7a6f328368",
+        "name": "3. Préparer paiements",
+        "type": "n8n-nodes-base.code",
+        "position": [
+          896,
+          0
+        ],
+        "parameters": {
+          "jsCode": "// Crée une ligne par bail actif pour le mois en cours, sauf si elle existe déjà\nconst moisCible = $now.startOf('month').toFormat('yyyy-MM-dd');\nconst baux = $('1. Récupérer les baux actifs').all();\n\nconst normaliser = (id) => (id || '').replace(/-/g, '');\nconst dejaCrees = new Set(\n  $('Paiements existants du mois').all()\n    .map(p => p.json)\n    .filter(p => (p?.properties?.Mois?.date?.start || '').slice(0, 10) === moisCible)\n    .map(p => normaliser(p?.properties?.bail?.relation?.[0]?.id))\n    .filter(Boolean)\n);\n\nconst resultats = [];\nfor (const bail of baux) {\n  const bailId = bail.json.id;\n  if (!bailId || dejaCrees.has(normaliser(bailId))) continue;\n  dejaCrees.add(normaliser(bailId));\n  const nomBail = bail.json.name || bail.json.property_name || '';\n  resultats.push({ json: { bail_id: bailId, date_mois: moisCible, nom_paiement: `Paiement ${nomBail}`.trim() } });\n}\n\nreturn resultats;\n"
+        },
+        "typeVersion": 1
+      },
+      {
+        "id": "1c86f425-5a9f-4568-bb11-3443b1d5c1b6",
+        "name": "HTTP Request",
+        "type": "n8n-nodes-base.httpRequest",
+        "position": [
+          1120,
+          0
+        ],
+        "parameters": {
+          "url": "https://api.notion.com/v1/pages",
+          "method": "POST",
+          "options": {},
+          "jsonBody": "={\n  \"parent\": { \"database_id\": \"{{ $('Get \\\"Paiement du loyer\\\" Database').first().json.id }}\" },\n  \"properties\": {\n    \"Nom\": { \"title\": [ { \"text\": { \"content\": {{ JSON.stringify($json.nom_paiement) }} } } ] },\n    \"bail\": { \"relation\": [ { \"id\": \"{{ $json.bail_id }}\" } ] },\n    \"Mois\": { \"date\": { \"start\": \"{{ $json.date_mois }}\" } },\n    \"Statut\": { \"select\": { \"name\": \"En attente\" } },\n    \"Moyen de paiement\": { \"select\": { \"name\": \"Virement\" } }\n  }\n}\n",
+          "sendBody": true,
+          "specifyBody": "json",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi"
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "mqDw3eY4CiVoVKNf",
+            "name": "Notion account"
+          }
+        },
+        "typeVersion": 4.2
+      },
+      {
+        "id": "47114a93-8489-4af2-9c31-263ee7c0380f",
+        "name": "Get \"Paiement du loyer\" Database",
+        "type": "n8n-nodes-base.notion",
+        "position": [
+          224,
+          0
+        ],
+        "parameters": {
+          "resource": "database",
+          "databaseId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "29c02d84-a064-807b-8f5f-f10110646245",
+            "cachedResultUrl": "https://www.notion.so/29c02d84a064807b8f5ff10110646245",
+            "cachedResultName": "Paiement des loyers"
+          }
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "mqDw3eY4CiVoVKNf",
+            "name": "Notion account"
+          }
+        },
+        "typeVersion": 2.2
+      },
+      {
+        "id": "eac60a09-e429-4e87-b253-577886089440",
+        "name": "Récupérer les locataires",
+        "type": "n8n-nodes-base.notion",
+        "position": [
+          672,
+          0
+        ],
+        "parameters": {
+          "pageId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "={{ $json.property_locataires[0] }}"
+          },
+          "simple": false,
+          "resource": "databasePage",
+          "operation": "get"
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "mqDw3eY4CiVoVKNf",
+            "name": "Notion account"
+          }
+        },
+        "typeVersion": 2.2
+      },
+      {
+        "id": "350f9632-bfa2-47a7-8f2c-631e5180757c",
+        "name": "Paiements existants du mois",
+        "type": "n8n-nodes-base.notion",
+        "typeVersion": 2.2,
+        "position": [
+          784,
+          160
+        ],
+        "parameters": {
+          "databaseId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "29c02d84-a064-807b-8f5f-f10110646245"
+          },
+          "filterType": "json",
+          "filters": {
+            "conditions": [
+              {
+                "condition": "on_or_after",
+                "date": "={{ $now.startOf('month').minus({ months: 1 }).toFormat('yyyy-MM-dd') }}",
+                "key": "Mois|date"
+              }
+            ]
+          },
+          "operation": "getAll",
+          "options": {},
+          "resource": "databasePage",
+          "returnAll": true,
+          "simple": false,
+          "filterJson": "={{ JSON.stringify({ property: 'Mois', date: { on_or_after: $now.startOf('month').minus({ months: 1 }).toFormat('yyyy-MM-dd') } }) }}"
+        },
+        "notes": "Inclut le mois précédent pour toujours renvoyer des lignes (sinon la suite ne s'exécute pas).",
+        "credentials": {
+          "notionApi": {
+            "id": "mqDw3eY4CiVoVKNf",
+            "name": "Notion account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Chaque 1er du mois à 8h": {
+        "main": [
+          [
+            {
+              "node": "Get \"Paiement du loyer\" Database",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "1. Récupérer les baux actifs": {
+        "main": [
+          [
+            {
+              "node": "Récupérer les locataires",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "3. Préparer paiements": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get \"Paiement du loyer\" Database": {
+        "main": [
+          [
+            {
+              "node": "1. Récupérer les baux actifs",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Récupérer les locataires": {
+        "main": [
+          [
+            {
+              "node": "Paiements existants du mois",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Paiements existants du mois": {
+        "main": [
+          [
+            {
+              "node": "3. Préparer paiements",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Camille Admin",
+    "name": null,
+    "description": null,
+    "autosaved": false
+  },
+  "activeVersionId": "4a4c1fc7-e224-45aa-bfb8-bd9fe86fea51",
+  "connections": {
+    "Chaque 1er du mois à 8h": {
+      "main": [
+        [
+          {
+            "node": "Get \"Paiement du loyer\" Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Récupérer les baux actifs": {
+      "main": [
+        [
+          {
+            "node": "Récupérer les locataires",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Préparer paiements": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get \"Paiement du loyer\" Database": {
+      "main": [
+        [
+          {
+            "node": "1. Récupérer les baux actifs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Récupérer les locataires": {
+      "main": [
+        [
+          {
+            "node": "Paiements existants du mois",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paiements existants du mois": {
+      "main": [
+        [
+          {
+            "node": "3. Préparer paiements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-08-13T17:27:48.361Z",
+  "id": "StHjDnWayuHuNLq5",
+  "isArchived": false,
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "name": "[Gestion locative] Créer paiements mensuels par bail",
+  "nodes": [
+    {
+      "id": "427c0c6e-39e3-4008-b5c5-7a4ac6d20188",
+      "name": "Chaque 1er du mois à 8h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 1 * *"
+            }
+          ]
+        }
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "e553f578-8f92-453f-9af2-25a5e3ef9554",
+      "name": "1. Récupérer les baux actifs",
+      "type": "n8n-nodes-base.notion",
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "filters": {
+          "conditions": [
+            {
+              "key": "Etat|select",
+              "condition": "equals",
+              "selectValue": "Actif"
+            }
+          ]
+        },
+        "options": {},
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "20102d84-a064-80f3-9e55-c3721c4e1440",
+          "cachedResultUrl": "https://www.notion.so/20102d84a06480f39e55c3721c4e1440",
+          "cachedResultName": "Baux"
+        },
+        "filterType": "manual"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "91e09f6a-6c56-4def-a707-9b7a6f328368",
+      "name": "3. Préparer paiements",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Crée une ligne par bail actif pour le mois en cours, sauf si elle existe déjà\nconst moisCible = $now.startOf('month').toFormat('yyyy-MM-dd');\nconst baux = $('1. Récupérer les baux actifs').all();\n\nconst normaliser = (id) => (id || '').replace(/-/g, '');\nconst dejaCrees = new Set(\n  $('Paiements existants du mois').all()\n    .map(p => p.json)\n    .filter(p => (p?.properties?.Mois?.date?.start || '').slice(0, 10) === moisCible)\n    .map(p => normaliser(p?.properties?.bail?.relation?.[0]?.id))\n    .filter(Boolean)\n);\n\nconst resultats = [];\nfor (const bail of baux) {\n  const bailId = bail.json.id;\n  if (!bailId || dejaCrees.has(normaliser(bailId))) continue;\n  dejaCrees.add(normaliser(bailId));\n  const nomBail = bail.json.name || bail.json.property_name || '';\n  resultats.push({ json: { bail_id: bailId, date_mois: moisCible, nom_paiement: `Paiement ${nomBail}`.trim() } });\n}\n\nreturn resultats;\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "1c86f425-5a9f-4568-bb11-3443b1d5c1b6",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.notion.com/v1/pages",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={\n  \"parent\": { \"database_id\": \"{{ $('Get \\\"Paiement du loyer\\\" Database').first().json.id }}\" },\n  \"properties\": {\n    \"Nom\": { \"title\": [ { \"text\": { \"content\": {{ JSON.stringify($json.nom_paiement) }} } } ] },\n    \"bail\": { \"relation\": [ { \"id\": \"{{ $json.bail_id }}\" } ] },\n    \"Mois\": { \"date\": { \"start\": \"{{ $json.date_mois }}\" } },\n    \"Statut\": { \"select\": { \"name\": \"En attente\" } },\n    \"Moyen de paiement\": { \"select\": { \"name\": \"Virement\" } }\n  }\n}\n",
+        "sendBody": true,
+        "specifyBody": "json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "47114a93-8489-4af2-9c31-263ee7c0380f",
+      "name": "Get \"Paiement du loyer\" Database",
+      "type": "n8n-nodes-base.notion",
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "resource": "database",
+        "databaseId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "29c02d84-a064-807b-8f5f-f10110646245",
+          "cachedResultUrl": "https://www.notion.so/29c02d84a064807b8f5ff10110646245",
+          "cachedResultName": "Paiement des loyers"
+        }
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "eac60a09-e429-4e87-b253-577886089440",
+      "name": "Récupérer les locataires",
+      "type": "n8n-nodes-base.notion",
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "pageId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.property_locataires[0] }}"
+        },
+        "simple": false,
+        "resource": "databasePage",
+        "operation": "get"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "350f9632-bfa2-47a7-8f2c-631e5180757c",
+      "name": "Paiements existants du mois",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        784,
+        160
+      ],
+      "parameters": {
+        "databaseId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "29c02d84-a064-807b-8f5f-f10110646245"
+        },
+        "filterType": "json",
+        "filters": {
+          "conditions": [
+            {
+              "condition": "on_or_after",
+              "date": "={{ $now.startOf('month').minus({ months: 1 }).toFormat('yyyy-MM-dd') }}",
+              "key": "Mois|date"
+            }
+          ]
+        },
+        "operation": "getAll",
+        "options": {},
+        "resource": "databasePage",
+        "returnAll": true,
+        "simple": false,
+        "filterJson": "={{ JSON.stringify({ property: 'Mois', date: { on_or_after: $now.startOf('month').minus({ months: 1 }).toFormat('yyyy-MM-dd') } }) }}"
+      },
+      "notes": "Inclut le mois précédent pour toujours renvoyer des lignes (sinon la suite ne s'exécute pas).",
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-08-13T17:27:48.361Z",
+      "createdAt": "2026-08-13T17:27:48.361Z",
+      "role": "workflow:owner",
+      "workflowId": "StHjDnWayuHuNLq5",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": {
+    "node:Chaque 1er du mois à 8h": {
+      "recurrenceRules": []
+    }
+  },
+  "tags": [
+    {
+      "updatedAt": "2025-11-26T21:50:45.750Z",
+      "createdAt": "2025-11-26T21:50:45.750Z",
+      "id": "bVdv5uZuvSz9pfPC",
+      "name": "OK"
+    },
+    {
+      "updatedAt": "2025-11-26T21:50:45.756Z",
+      "createdAt": "2025-11-26T21:50:45.756Z",
+      "id": "TfKV0Tw6506gk5QE",
+      "name": "Gestion locative"
+    }
+  ],
+  "triggerCount": 1,
+  "updatedAt": "2026-12-04T13:42:46.653Z",
+  "versionId": "4a4c1fc7-e224-45aa-bfb8-bd9fe86fea51"
+}
