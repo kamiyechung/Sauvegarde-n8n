@@ -1,0 +1,151 @@
+{
+  "active": true,
+  "activeVersion": {
+    "updatedAt": "2026-12-02T20:01:40.245Z",
+    "createdAt": "2026-12-02T20:01:40.245Z",
+    "versionId": "79c25446-35a6-444c-ac5e-7d53492ab0aa",
+    "workflowId": "st78GyiZ7R0u0FxU",
+    "nodes": [
+      {
+        "id": "8102d183-4861-4022-8845-3fd4f3847520",
+        "name": "Quand un workflow échoue",
+        "type": "n8n-nodes-base.errorTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {}
+      },
+      {
+        "id": "e03fe15c-51f1-412c-b380-ee30d9ed6504",
+        "name": "Envoyer l'alerte par e-mail",
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.2,
+        "position": [
+          224,
+          0
+        ],
+        "parameters": {
+          "sendTo": "testlea@yopmail.com",
+          "subject": "=Alerte n8n : échec de « {{ $json.workflow.name }} »",
+          "emailType": "text",
+          "message": "=Un workflow n8n a échoué.\n\nWorkflow : {{ $json.workflow.name }}\nNœud en erreur : {{ $json.execution.lastNodeExecuted }}\nMessage d'erreur : {{ $json.execution.error.message }}\nLien vers l'exécution : {{ $json.execution.url }}",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "5FjNZw1OOw8mvK1d",
+            "name": "Gmail account"
+          }
+        },
+        "webhookId": "5d6f4e29-0ca5-47b6-9634-7d39b9efe92d"
+      }
+    ],
+    "connections": {
+      "Quand un workflow échoue": {
+        "main": [
+          [
+            {
+              "node": "Envoyer l'alerte par e-mail",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Camille Admin",
+    "name": null,
+    "description": null,
+    "autosaved": false
+  },
+  "activeVersionId": "79c25446-35a6-444c-ac5e-7d53492ab0aa",
+  "connections": {
+    "Quand un workflow échoue": {
+      "main": [
+        [
+          {
+            "node": "Envoyer l'alerte par e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-02T20:01:40.245Z",
+  "id": "st78GyiZ7R0u0FxU",
+  "isArchived": false,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "name": "TEST kit · Démo 6 · Alerte d'erreur",
+  "nodes": [
+    {
+      "id": "8102d183-4861-4022-8845-3fd4f3847520",
+      "name": "Quand un workflow échoue",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e03fe15c-51f1-412c-b380-ee30d9ed6504",
+      "name": "Envoyer l'alerte par e-mail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "sendTo": "testlea@yopmail.com",
+        "subject": "=Alerte n8n : échec de « {{ $json.workflow.name }} »",
+        "emailType": "text",
+        "message": "=Un workflow n8n a échoué.\n\nWorkflow : {{ $json.workflow.name }}\nNœud en erreur : {{ $json.execution.lastNodeExecuted }}\nMessage d'erreur : {{ $json.execution.error.message }}\nLien vers l'exécution : {{ $json.execution.url }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5FjNZw1OOw8mvK1d",
+          "name": "Gmail account"
+        }
+      },
+      "webhookId": "5d6f4e29-0ca5-47b6-9634-7d39b9efe92d"
+    }
+  ],
+  "origin": "n8n",
+  "pinData": null,
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-02T20:01:40.245Z",
+      "createdAt": "2026-12-02T20:01:40.245Z",
+      "role": "workflow:owner",
+      "workflowId": "st78GyiZ7R0u0FxU",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-04T13:25:04.252Z",
+  "versionId": "79c25446-35a6-444c-ac5e-7d53492ab0aa"
+}
