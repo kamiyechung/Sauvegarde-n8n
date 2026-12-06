@@ -1,0 +1,209 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Tester mes connexions": {
+      "main": [
+        [
+          {
+            "node": "1 · Airtable : lire une ligne",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1 · Airtable : lire une ligne": {
+      "main": [
+        [
+          {
+            "node": "2 · IA : écrire une phrase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2 · IA : écrire une phrase": {
+      "main": [
+        [
+          {
+            "node": "3 · E-mail : envoyer le résultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "2 · IA : écrire une phrase",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-01T20:07:05.963Z",
+  "id": "oVFbVRbeV9Oi9FqL",
+  "isArchived": false,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Test des connexions",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "23cae223-01a9-4522-90bb-d7c69a473537",
+      "name": "Tester mes connexions",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appveLjmPun3G0iuC",
+          "mode": "list",
+          "cachedResultName": "Atelier Dumas – démo formation",
+          "cachedResultUrl": "https://airtable.com/appveLjmPun3G0iuC"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUXb6HBDKJDFQuf",
+          "mode": "list",
+          "cachedResultName": "Factures",
+          "cachedResultUrl": "https://airtable.com/appveLjmPun3G0iuC/tblUXb6HBDKJDFQuf"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "id": "ff2b0253-3761-47ad-a08a-95e6a5f9208a",
+      "name": "1 · Airtable : lire une ligne",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        96
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "yXFwrV973Mg48t9B",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Réponds en une seule phrase, en français : confirme que la connexion à l’IA fonctionne et indique que la ligne lue contient {{ Object.keys($json.fields ?? $json).length }} champs.",
+        "batching": {}
+      },
+      "id": "a23217bb-54af-4765-bd93-e82dbfc813b2",
+      "name": "2 · IA : écrire une phrase",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        368,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "a834e5e2-85d3-4f38-9b01-e7038d2ecd98",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        384,
+        304
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "HLVQ0HaGrZmSSzga",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "votre-prenom@yopmail.com",
+        "subject": "Test des connexions",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a9c78ce4-55f1-4476-8b83-951bd352b75e",
+      "name": "3 · E-mail : envoyer le résultat",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        96
+      ],
+      "webhookId": "67450609-190b-4000-8b72-5de9657a748c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5FjNZw1OOw8mvK1d",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Test des connexions · 10 minutes\n1. Airtable : choisissez votre connexion, votre base et une table.\n2. Groq Chat Model : choisissez votre connexion Groq (clé gratuite sur console.groq.com › API Keys).\n3. E-mail : choisissez votre connexion Gmail et remplacez l’adresse par votre boîte yopmail.\nCliquez « Execute workflow » : une ligne lue, une phrase écrite par l’IA, un e-mail reçu = réussi.",
+        "height": 220,
+        "width": 940
+      },
+      "id": "f9c8b2e7-b77a-4ab2-832c-ae111979456d",
+      "name": "Mode d’emploi",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        -176
+      ]
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-01T20:07:05.963Z",
+      "createdAt": "2026-12-01T20:07:05.963Z",
+      "role": "workflow:owner",
+      "workflowId": "oVFbVRbeV9Oi9FqL",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-04T13:30:48.969Z",
+  "versionId": "3e9db8ad-3c4c-418e-8342-6ce6247f5c16"
+}
