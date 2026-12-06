@@ -1,0 +1,178 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Événements SyncDate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Événements SyncDate": {
+      "main": [
+        [
+          {
+            "node": "Seulement SyncDate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seulement SyncDate": {
+      "main": [
+        [
+          {
+            "node": "Supprimer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-11-24T10:42:10.672Z",
+  "id": "EqI0ny6494vQd7YF",
+  "isArchived": true,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "name": "TEMP nettoyage SyncDate",
+  "nodes": [
+    {
+      "id": "d8f8c2b2-a021-4ac7-8916-a100f595451d",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "42ad0b2a-3ebe-4740-8851-9cb67784d920",
+      "name": "Événements SyncDate",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "event",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "primary",
+          "cachedResultName": "Agenda principal"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $now.minus({ days: 30 }).toISO() }}",
+        "timeMax": "={{ $now.plus({ days: 365 }).toISO() }}",
+        "options": {
+          "query": "SYNCDATE",
+          "singleEvents": true
+        }
+      },
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "WpkhkgcHR6rjrJEf",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "id": "27cbc083-19d0-49e8-944b-ab1c92242b1f",
+      "name": "Seulement SyncDate",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.description }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              },
+              "rightValue": "synced by SYNCDATE"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "c977eede-389c-47ab-a969-0e6a484152eb",
+      "name": "Supprimer",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "resource": "event",
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "primary",
+          "cachedResultName": "Agenda principal"
+        },
+        "eventId": "={{ $json.id }}",
+        "options": {
+          "sendUpdates": "none"
+        }
+      },
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "WpkhkgcHR6rjrJEf",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": null,
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-24T10:42:10.672Z",
+      "createdAt": "2026-11-24T10:42:10.672Z",
+      "role": "workflow:owner",
+      "workflowId": "EqI0ny6494vQd7YF",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-29T08:46:12.764Z",
+  "versionId": "6046e99e-986a-43d5-8a1e-61c76c5e0e55"
+}
