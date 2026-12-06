@@ -1,0 +1,381 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code - Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Validation": {
+      "main": [
+        [
+          {
+            "node": "Code - Séparer photos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Séparer photos": {
+      "main": [
+        [
+          {
+            "node": "IF - Photos ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Photos ?": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - edl-photos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Normaliser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - edl-photos": {
+      "main": [
+        [
+          {
+            "node": "Code - Merge URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Merge URLs": {
+      "main": [
+        [
+          {
+            "node": "Code - Normaliser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Normaliser": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - edl-notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - edl-notion": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - edl-docuseal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - edl-docuseal": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Erreur": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook - Erreur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-08-11T10:42:10.519Z",
+  "id": "yCNlDNosAGX41TIh",
+  "isArchived": true,
+  "meta": null,
+  "name": "EDL — Agent 2 — Orchestrateur",
+  "nodes": [
+    {
+      "id": "wh-orch-1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        250,
+        300
+      ],
+      "webhookId": "etat-des-lieux-post",
+      "parameters": {
+        "path": "etat-des-lieux",
+        "options": {
+          "allowedOrigins": "*"
+        },
+        "httpMethod": "POST",
+        "responseMode": "responseNode"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "code-orch-val",
+      "name": "Code - Validation",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        470,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const body = $input.first().json;\nconst INT_TOKEN = 'edl_int_4Xp8nQfMvW2j';\n\n// Vérification token interne (la requête doit transiter par Agent 6)\nif (!body._intToken || body._intToken !== INT_TOKEN) {\n  throw new Error('Accès non autorisé : appelez /webhook/edl-secure');\n}\ndelete body._intToken;\n\nif (!body.meta?.type || !body.meta?.chambre || !body.meta?.locataire || !body.meta?.date) {\n  throw new Error('Payload invalide : meta manquant (type, chambre, locataire, date)');\n}\nif (!body.pieces || typeof body.pieces !== 'object') {\n  throw new Error('Payload invalide : pieces manquant');\n}\nreturn [{ json: body }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "code-orch-sep",
+      "name": "Code - Séparer photos",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        690,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const body = $input.first().json;\nconst dataPayload = JSON.parse(JSON.stringify(body));\nconst photoPayload = [];\nfor (const [roomId, room] of Object.entries(dataPayload.pieces)) {\n  for (const [elemKey, elem] of Object.entries(room.elements || {})) {\n    if (elem.photos && elem.photos.length > 0) {\n      photoPayload.push({ roomId, elemKey, photos: elem.photos, meta: body.meta });\n      dataPayload.pieces[roomId].elements[elemKey].photos = [];\n    }\n  }\n}\nreturn [{ json: { dataPayload, photoPayload } }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "if-orch-photos",
+      "name": "IF - Photos ?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        910,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-photos",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "leftValue": "={{ $json.photoPayload.length }}",
+              "rightValue": 0
+            }
+          ]
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "http-orch-photos",
+      "name": "HTTP Request - edl-photos",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1130,
+        180
+      ],
+      "parameters": {
+        "url": "https://n8n.yummigo.fr/webhook/edl-photos",
+        "body": "={{ JSON.stringify({ photoPayload: $json.photoPayload, meta: $json.dataPayload.meta }) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "contentType": "json"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "code-orch-merge",
+      "name": "Code - Merge URLs",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1350,
+        180
+      ],
+      "parameters": {
+        "jsCode": "const photoResponse = $input.first().json;\nconst dataPayload = $('Code - Séparer photos').first().json.dataPayload;\nif (Array.isArray(photoResponse)) {\n  for (const item of photoResponse) {\n    const room = dataPayload.pieces[item.roomId];\n    if (room && room.elements && room.elements[item.elemKey]) {\n      room.elements[item.elemKey].photoUrls = item.urls;\n    }\n  }\n}\nreturn [{ json: dataPayload }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "code-orch-norm",
+      "name": "Code - Normaliser",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1570,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n// Chemin avec photos : item = dataPayload (flat, a meta directement)\n// Chemin sans photos : item = { dataPayload, photoPayload } (wrappé)\nconst data = (item.meta !== undefined) ? item : (item.dataPayload || item);\nreturn [{ json: data }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "http-orch-notion",
+      "name": "HTTP Request - edl-notion",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1790,
+        300
+      ],
+      "parameters": {
+        "url": "https://n8n.yummigo.fr/webhook/edl-notion",
+        "body": "={{ JSON.stringify($json) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "contentType": "json"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "http-orch-docuseal",
+      "name": "HTTP Request - edl-docuseal",
+      "type": "n8n-nodes-base.httpRequest",
+      "onError": "continueRegularOutput",
+      "position": [
+        2010,
+        300
+      ],
+      "parameters": {
+        "url": "https://n8n.yummigo.fr/webhook/edl-docuseal",
+        "body": "={{ JSON.stringify($('Code - Normaliser').first().json) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "contentType": "json"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "resp-orch-ok",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        2230,
+        300
+      ],
+      "parameters": {
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        },
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true }"
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "code-orch-err",
+      "name": "Code - Erreur",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1130,
+        480
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { success: false, error: $input.first().json.message || 'Erreur inconnue' } }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "resp-orch-err",
+      "name": "Respond to Webhook - Erreur",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        1350,
+        480
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 500,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}"
+      },
+      "typeVersion": 1.1
+    }
+  ],
+  "origin": "n8n",
+  "pinData": null,
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-08-11T10:42:10.519Z",
+      "createdAt": "2026-08-11T10:42:10.519Z",
+      "role": "workflow:owner",
+      "workflowId": "yCNlDNosAGX41TIh",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-19T09:48:55.539Z",
+  "versionId": "6a5899ef-51fd-4ae8-8ca7-4e13c8fa5a15"
+}
