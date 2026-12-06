@@ -1,0 +1,72 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {},
+  "createdAt": "2026-11-23T10:39:05.741Z",
+  "id": "gPXznNrtycWBDKoo",
+  "isArchived": true,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "My workflow 9",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "calendarId": {
+          "__rl": true,
+          "value": "1d4c7i5m4aej3u99qfk3v9pf5s@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Boulot"
+        },
+        "triggerOn": "eventCancelled",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "40cf390b-3e7d-4480-b5e9-723c8a2d0e77",
+      "name": "Google Calendar Trigger",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "WpkhkgcHR6rjrJEf",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-23T10:39:05.741Z",
+      "createdAt": "2026-11-23T10:39:05.741Z",
+      "role": "workflow:owner",
+      "workflowId": "gPXznNrtycWBDKoo",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-23T10:46:53.168Z",
+  "versionId": "63dbebae-5ea3-4ff8-934d-27039a562388"
+}
