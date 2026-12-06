@@ -1,0 +1,318 @@
+{
+  "active": true,
+  "activeVersion": {
+    "updatedAt": "2026-11-29T08:53:53.389Z",
+    "createdAt": "2026-11-29T08:53:53.389Z",
+    "versionId": "85a97ee7-768a-4aa8-bbca-42bb95ffae1d",
+    "workflowId": "SvxcdvNaB1oHWA9d",
+    "nodes": [
+      {
+        "parameters": {},
+        "id": "6cccf1e9-fc09-4dae-b654-bb4272b40c6a",
+        "name": "Quand un workflow échoue",
+        "type": "n8n-nodes-base.errorTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "sendTo": "testlea@yopmail.com",
+          "subject": "=Alerte n8n : échec de « {{ $json.workflow.name }} »",
+          "emailType": "text",
+          "message": "=Un workflow n8n a échoué.\n\nWorkflow : {{ $json.workflow.name }}\nNœud en erreur : {{ $json.execution.lastNodeExecuted }}\nMessage d'erreur : {{ $json.execution.error.message }}\nLien vers l'exécution : {{ $json.execution.url }}",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "id": "fae23ff7-667f-468d-b19f-5d7e71214902",
+        "name": "Envoyer l'alerte par e-mail",
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.2,
+        "position": [
+          272,
+          0
+        ],
+        "webhookId": "7d6c3def-d0aa-4963-b434-94cb4e58700b",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "5FjNZw1OOw8mvK1d",
+            "name": "Gmail account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Quand un workflow échoue": {
+        "main": [
+          [
+            {
+              "node": "Envoyer l'alerte par e-mail",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Camille Admin",
+    "name": null,
+    "description": null,
+    "autosaved": true
+  },
+  "activeVersionId": "85a97ee7-768a-4aa8-bbca-42bb95ffae1d",
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Envoyer l'alerte par e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a File Search store": {
+      "main": [
+        []
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Update a workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-11-29T08:34:44.070Z",
+  "id": "SvxcdvNaB1oHWA9d",
+  "isArchived": false,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "name": "Dumas · Démo 6 · Alerte d'erreur",
+  "nodes": [
+    {
+      "parameters": {
+        "sendTo": "testlea@yopmail.com",
+        "subject": "=Alerte n8n : échec de « {{ $json.workflow.name }} »",
+        "emailType": "text",
+        "message": "=Un workflow n8n a échoué.\n\nWorkflow : {{ $json.workflow.name }}\nNœud en erreur : {{ $json.execution.lastNodeExecuted }}\nMessage d'erreur : {{ $json.execution.error.message }}\nLien vers l'exécution : {{ $json.execution.url }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "fae23ff7-667f-468d-b19f-5d7e71214902",
+      "name": "Envoyer l'alerte par e-mail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        48
+      ],
+      "webhookId": "7d6c3def-d0aa-4963-b434-94cb4e58700b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5FjNZw1OOw8mvK1d",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        592
+      ],
+      "id": "b14e8f58-87d2-41cc-ab6b-ea0dcb61615f",
+      "name": "Analyze video"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        16
+      ],
+      "id": "663e2d25-d6da-416d-9549-d017a6f06488",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        -80
+      ],
+      "id": "34f7bd70-6d17-4534-b612-5d70765debc6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-6",
+          "cachedResultName": "Claude Sonnet 4.6"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        176,
+        240
+      ],
+      "id": "c2299413-34d8-4094-a73e-be6f02731c06",
+      "name": "Anthropic Chat Model"
+    },
+    {
+      "parameters": {
+        "resource": "fileSearch"
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        816
+      ],
+      "id": "b733c6ff-b395-41e4-9eff-992b7a664993",
+      "name": "Create a File Search store"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "responses": {
+          "values": [
+            {}
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        32,
+        368
+      ],
+      "id": "0054e280-36b0-4c32-9364-2679dc9d6d90",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "wteO5iOO39lT3NgZ",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        384,
+        368
+      ],
+      "id": "4bc2173e-5ae0-48bf-b07e-44fc58586e53",
+      "name": "Update a workflow",
+      "credentials": {
+        "n8nApi": {
+          "id": "U29P1TUtIYrqwLSX",
+          "name": "n8n account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-29T08:34:44.070Z",
+      "createdAt": "2026-11-29T08:34:44.070Z",
+      "role": "workflow:owner",
+      "workflowId": "SvxcdvNaB1oHWA9d",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [
+    {
+      "updatedAt": "2026-11-29T08:52:27.409Z",
+      "createdAt": "2026-11-29T08:52:27.409Z",
+      "id": "pPvJfMheVyuprof1",
+      "name": "Atelier Dumas"
+    }
+  ],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-04T13:23:31.941Z",
+  "versionId": "8efd6681-bdb2-4a92-9153-fe3c3501c958"
+}
