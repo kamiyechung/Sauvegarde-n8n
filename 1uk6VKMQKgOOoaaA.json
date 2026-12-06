@@ -1,0 +1,1125 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Set lien_drive (nouveau)": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set lien_drive (existant)": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculer IRL du trimestre": {
+      "main": [
+        [
+          {
+            "node": "Calculer toutes les variables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculer toutes les variables": {
+      "main": [
+        [
+          {
+            "node": "Vérifier email dans Parties1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer locataire dans Notion": {
+      "main": [
+        [
+          {
+            "node": "Set lien_drive (nouveau)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer dossier Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Créer locataire dans Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remplacer les variables dans le doc": {
+      "main": [
+        [
+          {
+            "node": "Télécharger en PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Télécharger en PDF": {
+      "main": [
+        [
+          {
+            "node": "Uploader PDF dans le dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uploader PDF dans le dossier": {
+      "main": [
+        [
+          {
+            "node": "Supprimer le doc temporaire",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Copier bail Anglais",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copier bail Anglais": {
+      "main": [
+        [
+          {
+            "node": "Remplacer les variables dans le doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copier bail français": {
+      "main": [
+        [
+          {
+            "node": "Remplacer les variables dans le doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If6": {
+      "main": [
+        [
+          {
+            "node": "Copier bail français couple",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Copier bail français",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copier bail français couple": {
+      "main": [
+        [
+          {
+            "node": "Remplacer les variables dans le doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vérifier email dans Parties1": {
+      "main": [
+        [
+          {
+            "node": "Email existe déjà ?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email existe déjà ?1": {
+      "main": [
+        [
+          {
+            "node": "Nouveau locataire1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nouveau locataire1": {
+      "main": [
+        [
+          {
+            "node": "Créer dossier Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Set lien_drive (existant)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a database page1": {
+      "main": [
+        []
+      ]
+    },
+    "Notion Trigger - Nouveau formulaire": {
+      "main": [
+        [
+          {
+            "node": "Calculer IRL du trimestre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supprimer le doc temporaire": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-08-13T17:27:48.361Z",
+  "id": "1uk6VKMQKgOOoaaA",
+  "isArchived": false,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Vérification locataire existant",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "lien-drive-nouveau",
+              "name": "lien_drive",
+              "value": "={{ $('Créer dossier Google Drive').item.json.webViewLink }}",
+              "type": "string"
+            },
+            {
+              "id": "folder-id-nouveau",
+              "name": "folder_id",
+              "value": "={{ $('Créer dossier Google Drive').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9fe5f057-0b5e-4599-9a55-0b75d6ce072d",
+      "name": "Set lien_drive (nouveau)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "lien-drive-existant",
+              "name": "lien_drive",
+              "value": "={{ $('Filter1').item.json.property_lien_de_stockage_des_documents }}",
+              "type": "string"
+            },
+            {
+              "id": "folder-id-existant",
+              "name": "folder_id",
+              "value": "={{ $('Filter1').item.json.property_lien_de_stockage_des_documents }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c01a5eab-79a7-4519-9296-f7834cb22992",
+      "name": "Set lien_drive (existant)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        1632
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Récupérer la date depuis le Trigger Notion (formulaire de création de bail)\nconst triggerData = $('Notion Trigger - Nouveau formulaire').item.json;\nconst dateObj = triggerData['Date de début de location'];\nconst dateDebutStr = dateObj?.start;\n\n// Vérifier que la date existe\nif (!dateDebutStr) {\n  throw new Error(\n    `Date de début non trouvée dans le trigger. Propriétés : ${JSON.stringify(Object.keys(triggerData))}`\n  );\n}\n\nconst dateDebut = new Date(dateDebutStr);\n\n// Vérifier que la date est valide\nif (isNaN(dateDebut.getTime())) {\n  throw new Error(`Date invalide : ${dateDebutStr}`);\n}\n\n\n// ======================================================\n// CALCUL DE LA RÉFÉRENCE IRL\n// ======================================================\n\nconst mois = dateDebut.getMonth() + 1;\nconst annee = dateDebut.getFullYear();\n\nlet trimestre;\n\nif (mois >= 1 && mois <= 3) {\n  trimestre = `T4 ${annee - 1}`;\n} else if (mois >= 4 && mois <= 6) {\n  trimestre = `T1 ${annee}`;\n} else if (mois >= 7 && mois <= 9) {\n  trimestre = `T2 ${annee}`;\n} else {\n  trimestre = `T3 ${annee}`;\n}\n\n\n// ======================================================\n// CALCUL DATE DE RÉVISION\n// 1 an après la date de début de location\n// ======================================================\n\nconst dateRenouvellement = new Date(dateDebut);\ndateRenouvellement.setFullYear(dateRenouvellement.getFullYear() + 1);\n\nconst moisNoms = [\n  'janvier',\n  'février',\n  'mars',\n  'avril',\n  'mai',\n  'juin',\n  'juillet',\n  'août',\n  'septembre',\n  'octobre',\n  'novembre',\n  'décembre'\n];\n\nconst jourRevision = dateRenouvellement\n  .getDate()\n  .toString()\n  .padStart(2, '0');\n\nconst moisRevision = moisNoms[dateRenouvellement.getMonth()];\nconst anneeRevision = dateRenouvellement.getFullYear();\n\nconst dateRevision = `${jourRevision} ${moisRevision} ${anneeRevision}`;\n\n\n// ======================================================\n// DATE DU JOUR POUR LA SIGNATURE\n// ======================================================\n\nconst aujourdhui = new Date();\n\nconst jourSignature = aujourdhui\n  .getDate()\n  .toString()\n  .padStart(2, '0');\n\nconst moisSignature = moisNoms[aujourdhui.getMonth()];\nconst anneeSignature = aujourdhui.getFullYear();\n\nconst dateSignature = `${jourSignature} ${moisSignature} ${anneeSignature}`;\n\n\n// ======================================================\n// MONTANTS DU LOYER\n// ======================================================\n\nconst montantLoyer = parseFloat(\n  triggerData['Montant du loyer hors-charge'] || 0\n);\n\nconst montantCharges = parseFloat(\n  triggerData['Montant des charges'] || 0\n);\n\n// Vérification des montants\nif (isNaN(montantLoyer)) {\n  throw new Error(\n    `Montant du loyer hors-charge invalide : ${triggerData['Montant du loyer hors-charge']}`\n  );\n}\n\nif (isNaN(montantCharges)) {\n  throw new Error(\n    `Montant des charges invalide : ${triggerData['Montant des charges']}`\n  );\n}\n\n\n// ======================================================\n// LOYER TOTAL MENSUEL\n// ======================================================\n\nconst montantLoyerTotal = montantLoyer + montantCharges;\n\n\n// ======================================================\n// DÉPÔT DE GARANTIE\n// 1 mois de loyer hors charges\n// ======================================================\n\nconst caution = montantLoyer;\n\n\n// ======================================================\n// PREMIER VERSEMENT\n//\n// = 1 mois de dépôt de garantie hors charges\n// + 1 mois complet de loyer charges comprises\n//\n// Exemple :\n// Loyer HC : 449 €\n// Charges : 50 €\n//\n// Dépôt : 449 €\n// Loyer : 449 €\n// Charges : 50 €\n// Total premier versement : 948 €\n// ======================================================\n\nconst loyerPremierMois = montantLoyerTotal;\n\nconst montantPremierVersement =\n  caution + loyerPremierMois;\n\nconst detailPremierVersement =\n  `${caution}€ de dépôt de garantie + ` +\n  `${montantLoyer}€ de loyer + ` +\n  `${montantCharges}€ de charges`;\n\n\n// ======================================================\n// RETOUR N8N\n// ======================================================\n\nreturn {\n  json: {\n    ...$json,\n\n    reference_irl: String(trimestre),\n\n    date_revision: String(dateRevision),\n    date_signature: String(dateSignature),\n\n    montant_loyer: String(montantLoyer),\n    montant_charges: String(montantCharges),\n    montant_loyer_total: String(montantLoyerTotal),\n\n    depot_garantie: String(caution),\n\n    montant_premier_versement: String(montantPremierVersement),\n    detail_premier_versement: String(detailPremierVersement)\n  }\n};"
+      },
+      "id": "bd79e89e-b8d4-4183-94ee-2e1631674c4b",
+      "name": "Calculer IRL du trimestre",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -1024,
+        1536
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c495dda7-0243-4eda-831c-607f622ab999",
+      "name": "Calculer toutes les variables",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        -800,
+        1536
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "20f02d84a064808b815acf29c8680feb",
+          "mode": "id"
+        },
+        "title": "={{ $('Notion Trigger - Nouveau formulaire').item.json['Nom et Prénom'] }}",
+        "simple": false,
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Address|rich_text",
+              "textContent": "22 rue Marie Duboccage 76100 Rouen"
+            },
+            {
+              "key": "Ajout Assurance|select",
+              "selectValue": "pas fait"
+            },
+            {
+              "key": "Email|rich_text",
+              "textContent": "={{ $('Notion Trigger - Nouveau formulaire').item.json.Email }}"
+            },
+            {
+              "key": "Etat des lieux d'entrée|select",
+              "selectValue": "Pas fait"
+            },
+            {
+              "key": "Etat des lieux de sortie|select",
+              "selectValue": "Pas fait"
+            },
+            {
+              "key": "Statut|select",
+              "selectValue": "Locataire"
+            },
+            {
+              "key": "Téléphone|rich_text",
+              "textContent": "={{ $('Notion Trigger - Nouveau formulaire').item.json.Phone }}"
+            },
+            {
+              "key": "Lien de stockage des documents|url",
+              "urlValue": "={{ $('Créer dossier Google Drive').item.json.webViewLink }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0c67ac35-130d-4239-84b7-00da14581653",
+      "name": "Créer locataire dans Notion",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2,
+      "position": [
+        320,
+        1440
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "=Bail {{ $('Notion Trigger - Nouveau formulaire').item.json['Nom et Prénom'] }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "14g31WI6MA9p5g1cq3akFiFC6kblnOpRY",
+          "mode": "id"
+        },
+        "options": {
+          "simplifyOutput": false
+        }
+      },
+      "id": "e1b98d4a-16c2-4df9-92bc-b1cbbb9bd525",
+      "name": "Créer dossier Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        96,
+        1440
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "tTHQMNkjcCbqJqty",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "simple": false,
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "nom_proprietaire",
+              "replaceText": "Thomas HUGUET"
+            },
+            {
+              "action": "replaceAll",
+              "text": "adresse_proprietaire",
+              "replaceText": "8 rue Leyla Zana 93000 BOBIGNY"
+            },
+            {
+              "action": "replaceAll",
+              "text": "email_proprietaire",
+              "replaceText": "thomas.huguet@gmail.com"
+            },
+            {
+              "action": "replaceAll",
+              "text": "telephone_proprietaire",
+              "replaceText": "06 60 39 53 88"
+            },
+            {
+              "action": "replaceAll",
+              "text": "activite_proprietaire",
+              "replaceText": "Chef de projet IT"
+            },
+            {
+              "action": "replaceAll",
+              "text": "nom_locataire",
+              "replaceText": "={{ $('Notion Trigger - Nouveau formulaire').item.json['Nom et Prénom'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "email_locataire",
+              "replaceText": "={{ $('Notion Trigger - Nouveau formulaire').item.json.Email }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "adresse_logement",
+              "replaceText": "22 rue Marie Duboccage 76100 Rouen"
+            },
+            {
+              "action": "replaceAll",
+              "text": "classe_dpe",
+              "replaceText": "B"
+            },
+            {
+              "action": "replaceAll",
+              "text": "date_debut",
+              "replaceText": "={{ $('Notion Trigger - Nouveau formulaire').item.json['Date de début de location'].start }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "duree_bail",
+              "replaceText": "1 an renouvelable tacitement"
+            },
+            {
+              "action": "replaceAll",
+              "text": "date_revision",
+              "replaceText": "={{ $('Calculer IRL du trimestre').item.json.date_revision }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "reference_irl",
+              "replaceText": "={{ $('Calculer IRL du trimestre').item.json.reference_irl }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "date_signature",
+              "replaceText": "={{ $('Calculer IRL du trimestre').item.json.date_signature }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "lieu_signature",
+              "replaceText": "Rouen"
+            },
+            {
+              "action": "replaceAll",
+              "text": "montant_loyer_total",
+              "replaceText": "={{ $('Calculer IRL du trimestre').item.json.montant_loyer_total + '' }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "montant_loyer",
+              "replaceText": "={{ $('Calculer IRL du trimestre').item.json.montant_loyer + '' }} "
+            },
+            {
+              "action": "replaceAll",
+              "text": "montant_charges",
+              "replaceText": "={{ $('Calculer IRL du trimestre').item.json.montant_charges + '' }} "
+            },
+            {
+              "action": "replaceAll",
+              "text": "methode_charges",
+              "replaceText": "Provisions pour charges avec régularisation annuelle"
+            },
+            {
+              "action": "replaceAll",
+              "text": "assurance_colocation",
+              "replaceText": "Oui"
+            },
+            {
+              "action": "replaceAll",
+              "text": "assurance_annuelle",
+              "replaceText": "60"
+            },
+            {
+              "action": "replaceAll",
+              "text": "assurance_mensuelle",
+              "replaceText": "5"
+            },
+            {
+              "action": "replaceAll",
+              "text": "frequence_paiement",
+              "replaceText": "Mensuel"
+            },
+            {
+              "action": "replaceAll",
+              "text": "terme_paiement",
+              "replaceText": "à échoir"
+            },
+            {
+              "action": "replaceAll",
+              "text": "date_paiement",
+              "replaceText": "1er du mois"
+            },
+            {
+              "action": "replaceAll",
+              "text": "iban",
+              "replaceText": "FR76 1451 8292 6708 9974 5294 012"
+            },
+            {
+              "action": "replaceAll",
+              "text": "montant_premier_versement",
+              "replaceText": "={{ $('Calculer toutes les variables').item.json.montant_premier_versement }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "detail_premier_versement",
+              "replaceText": "1 mois de loyer + 1 mois de dépôt de garantie"
+            },
+            {
+              "action": "replaceAll",
+              "text": "depot_garantie",
+              "replaceText": "={{ $('Calculer IRL du trimestre').item.json.montant_loyer + '' }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "travaux_realises",
+              "replaceText": "Aucun"
+            },
+            {
+              "action": "replaceAll",
+              "text": "lien_notices",
+              "replaceText": "https://www.notion.so/Notices-de-l-lectro-m-nager-25a02d84a06480039220f0f199cb2d94"
+            }
+          ]
+        }
+      },
+      "id": "47e966c8-644d-4e81-bce7-c2c5374c17c5",
+      "name": "Remplacer les variables dans le doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1664,
+        1536
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "9tBx29vZaJVeOv9A",
+          "name": "Google Docs account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.documentId }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "id": "7d9f78c9-c088-4b09-be81-da6dc98e2612",
+      "name": "Télécharger en PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1888,
+        1536
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "tTHQMNkjcCbqJqty",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=Bail {{ $('Notion Trigger - Nouveau formulaire').item.json['Nom et Prénom'] }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Set lien_drive (nouveau)').item.json.lien_drive }}",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "id": "6f7337bf-552b-4cad-9262-fd93a70a0581",
+      "name": "Uploader PDF dans le dossier",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2112,
+        1536
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "tTHQMNkjcCbqJqty",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "deleteFile",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Remplacer les variables dans le doc').item.json.documentId }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "a9ad2c56-f2e0-4c48-9153-6d8007b69389",
+      "name": "Supprimer le doc temporaire",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2336,
+        1536
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "tTHQMNkjcCbqJqty",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c08552a8-8178-4aef-9695-d66e1c27938c",
+              "leftValue": "={{ $('Notion Trigger - Nouveau formulaire').item.json['Bail anglais'] }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        992,
+        1536
+      ],
+      "id": "2e1255ac-1f02-4a73-8beb-cef75d211f3f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "=1c3yVtjHZykGUZFhuhCSUkDmr0RLjLls70HKnqAZhfU8",
+          "mode": "id"
+        },
+        "name": "=Lease {{ $('Notion Trigger - Nouveau formulaire').item.json['Nom et Prénom'] }}",
+        "sameFolder": false,
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Merge lien_drive').item.json.lien_drive }}",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "id": "6b07c8cd-878a-4ea5-9409-c47f74b9a001",
+      "name": "Copier bail Anglais",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1440,
+        1344
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "tTHQMNkjcCbqJqty",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "=1a95TUC_2faNlZySZ5-iSO4VmtJQf2lSE5n87tVAQtFI",
+          "mode": "id"
+        },
+        "name": "=Bail {{ $('Notion Trigger - Nouveau formulaire').item.json['Nom et Prénom'] }}",
+        "options": {}
+      },
+      "id": "1e0b2989-9db7-4e36-82b8-f00ef6e5b958",
+      "name": "Copier bail français",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1440,
+        1536
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "tTHQMNkjcCbqJqty",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a7841e37-c59e-41db-a2b9-283d32a0de6b",
+              "leftValue": "={{ $('Notion Trigger - Nouveau formulaire').item.json.Couple }}",
+              "rightValue": "oui",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1216,
+        1632
+      ],
+      "id": "9631e011-1a47-4d76-81aa-8f86f62cf8a6",
+      "name": "If6"
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "=1aREkKtb2MnVMEP0pjjRalZK_dFC7EkP9LvhJoIU8yLM",
+          "mode": "id"
+        },
+        "name": "=Bail {{ $('Notion Trigger - Nouveau formulaire').item.json['Nom et Prénom'] }}",
+        "options": {}
+      },
+      "id": "c290b41c-1565-4550-ba84-9b9a9446d8e9",
+      "name": "Copier bail français couple",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1440,
+        1728
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "tTHQMNkjcCbqJqty",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "20f02d84a064808b815acf29c8680feb",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "simple": false,
+        "filterType": "manual",
+        "filters": {
+          "conditions": [
+            {
+              "key": "Email|rich_text",
+              "condition": "equals",
+              "richTextValue": "={{ $json.Email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "648232c7-d8eb-4c8e-97d0-423dfcf78d93",
+      "name": "Vérifier email dans Parties1",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -576,
+        1536
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$input.all().length}}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "id": "2b55e69b-a2fc-44bd-a794-677389b47989"
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "87e75a47-3fa1-4427-9fc2-e3e0e83e20ab",
+      "name": "Email existe déjà ?1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -352,
+        1536
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "64138c03-0db5-4bcb-a7fc-2a6421504680",
+      "name": "Nouveau locataire1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -128,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "740059c2-9ad1-453e-b90d-fabecc5b5344",
+              "leftValue": "={{ $('Notion Trigger - Nouveau formulaire').item.json.Email }}",
+              "rightValue": "={{ $('Vérifier email dans Parties1').item.json.properties.Email.rich_text[0].text.content }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        320,
+        1632
+      ],
+      "id": "7de27ff0-1633-4aa3-8ea6-2ad6f2dbb7ec",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "get",
+        "pageId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -1248,
+        1952
+      ],
+      "id": "48528716-70e9-43a2-96f4-33c3101a9af4",
+      "name": "Get a database page1",
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "databaseId": "2fb02d84a06480128570c75a6efb4429"
+      },
+      "id": "29a14ea6-fc7a-4f39-852f-0b3941bc3324",
+      "name": "Notion Trigger - Nouveau formulaire",
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1248,
+        1536
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "20102d84-a064-80f3-9e55-c3721c4e1440",
+          "mode": "list",
+          "cachedResultName": "Baux",
+          "cachedResultUrl": "https://www.notion.so/20102d84a06480f39e55c3721c4e1440"
+        },
+        "title": "=Bail  {{ $('Notion Trigger - Nouveau formulaire').item.json['Nom et Prénom'] }}",
+        "simple": false,
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Date de début|date",
+              "includeTime": "=",
+              "date": "={{ $('Notion Trigger - Nouveau formulaire').item.json['Date de début de location'].start }}"
+            },
+            {
+              "key": "Dépôt de garantie|number",
+              "numberValue": "={{ $('Notion Trigger - Nouveau formulaire').item.json['Montant du loyer hors-charge'] }}"
+            },
+            {
+              "key": "Montant du loyer HC|number",
+              "numberValue": "={{ $('Notion Trigger - Nouveau formulaire').item.json['Montant du loyer hors-charge'] }}"
+            },
+            {
+              "key": "Montant des charges|number",
+              "numberValue": "={{ $('Notion Trigger - Nouveau formulaire').item.json['Montant des charges'] }}"
+            },
+            {
+              "key": "lien du bail|rich_text",
+              "textContent": "={{ $('Uploader PDF dans le dossier').item.json.webContentLink }}"
+            },
+            {
+              "key": "Etat|select",
+              "selectValue": "Actif"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        2544,
+        1536
+      ],
+      "id": "597e0c7e-d40b-4006-81a2-e4105a07b175",
+      "name": "Create a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-08-13T17:27:48.361Z",
+      "createdAt": "2026-08-13T17:27:48.361Z",
+      "role": "workflow:owner",
+      "workflowId": "1uk6VKMQKgOOoaaA",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": {
+    "node:Notion Trigger - Nouveau formulaire": {
+      "lastTimeChecked": "2026-03-30T19:16:00.000Z",
+      "possibleDuplicates": [
+        "33302d84-a064-8171-8f70-c86595584a96"
+      ]
+    }
+  },
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-04T13:31:07.155Z",
+  "versionId": "c4aa8a27-1f23-4bf6-9b8e-e5b433c32c85"
+}
