@@ -1,0 +1,301 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Toutes les 30 min": {
+      "main": [
+        [
+          {
+            "node": "Récupérer agenda Proton",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculer les différences": {
+      "main": [
+        [
+          {
+            "node": "Créer ou supprimer ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer ou supprimer ?": {
+      "main": [
+        [
+          {
+            "node": "Créer créneau occupé",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Supprimer créneau obsolète",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Récupérer agenda Proton": {
+      "main": [
+        [
+          {
+            "node": "Événements Proton déjà dans Google",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Événements Proton déjà dans Google": {
+      "main": [
+        [
+          {
+            "node": "Calculer les différences",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-11-23T10:15:52.149Z",
+  "id": "ildJdMHsksMzPjuB",
+  "isArchived": true,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Sync dispos Proton → Google Calendar",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "42ed961a-f740-4fca-9ed1-2abf4d9867a4",
+      "name": "Toutes les 30 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://calendar.proton.me/api/calendar/v1/url/UfWG2-ZxJTmPlR2Kv_JKUEijTKAm4E1K-_TG7nHWohGDMvtS9ZTgP1NtvtUd1dOZl2achIk4n5WKIou2CUEgIw==/calendar.ics?CacheKey=QXtJ7SGR3GIuIy9lWqm81A%3D%3D&PassphraseKey=jIn6ZTmQwnVJMza0jk1KdF6Gw2NBrTZt1FMP6hhj3FA%3D",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "d83989e8-9944-428d-b1c5-fedf3efa7561",
+      "name": "Récupérer agenda Proton",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        240,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const WINDOW_DAYS = 60;\nconst SHOW_TITLES = false;\nconst BUSY_TITLE = 'Occupé (Proton)';\nconst DEFAULT_TZ = 'Europe/Paris';\n\nconst ics = String($('Récupérer agenda Proton').first().json.data || '');\nconst now = DateTime.now();\nconst winStart = now.startOf('day');\nconst winEnd = now.plus({ days: WINDOW_DAYS });\n\nconst lines = ics.replace(/\\r\\n/g, '\\n').replace(/\\n[ \\t]/g, '').split('\\n');\nconst events = [];\nlet cur = null;\nfor (const line of lines) {\n  const l = line.trim();\n  if (l === 'BEGIN:VEVENT') { cur = {}; continue; }\n  if (l === 'END:VEVENT') { if (cur) events.push(cur); cur = null; continue; }\n  if (!cur) continue;\n  const idx = line.indexOf(':');\n  if (idx < 0) continue;\n  const left = line.slice(0, idx);\n  const value = line.slice(idx + 1);\n  const parts = left.split(';');\n  const key = parts[0].toUpperCase();\n  const params = {};\n  for (const p of parts.slice(1)) {\n    const eq = p.indexOf('=');\n    if (eq > 0) params[p.slice(0, eq).toUpperCase()] = p.slice(eq + 1).replace(/\"/g, '');\n  }\n  if (key === 'EXDATE') {\n    cur.EXDATE = cur.EXDATE || [];\n    for (const v of value.split(',')) cur.EXDATE.push({ value: v, params });\n  } else {\n    cur[key] = { value, params };\n  }\n}\n\nfunction parseDate(value, params) {\n  const v = String(value).trim();\n  if ((params && params.VALUE === 'DATE') || /^\\d{8}$/.test(v)) {\n    return { dt: DateTime.fromFormat(v.slice(0, 8), 'yyyyMMdd', { zone: DEFAULT_TZ }), allDay: true };\n  }\n  const zone = v.endsWith('Z') ? 'utc' : ((params && params.TZID) || DEFAULT_TZ);\n  const raw = v.replace('Z', '').slice(0, 15);\n  let dt = DateTime.fromFormat(raw, \"yyyyMMdd'T'HHmmss\", { zone });\n  if (!dt.isValid) dt = DateTime.fromFormat(raw, \"yyyyMMdd'T'HHmmss\", { zone: DEFAULT_TZ });\n  return { dt, allDay: false };\n}\n\nfunction parseDuration(s) {\n  const m = /^([+-])?P(?:(\\d+)W)?(?:(\\d+)D)?(?:T(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?)?$/.exec(String(s).trim());\n  if (!m) return null;\n  return { weeks: +(m[2] || 0), days: +(m[3] || 0), hours: +(m[4] || 0), minutes: +(m[5] || 0), seconds: +(m[6] || 0) };\n}\n\nconst WD = { MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6, SU: 7 };\nfunction expand(start, rule) {\n  const r = {};\n  for (const p of rule.split(';')) { const [k, v] = p.split('='); if (k) r[k.toUpperCase()] = v; }\n  const unit = { DAILY: 'days', WEEKLY: 'weeks', MONTHLY: 'months', YEARLY: 'years' }[r.FREQ];\n  if (!unit) return [start];\n  const interval = parseInt(r.INTERVAL || '1', 10) || 1;\n  const count = r.COUNT ? parseInt(r.COUNT, 10) : Infinity;\n  const until = r.UNTIL ? parseDate(r.UNTIL, {}).dt : null;\n  const byday = r.BYDAY ? r.BYDAY.split(',').map(d => WD[d.slice(-2)]).filter(Boolean).sort() : null;\n  const out = [];\n  let n = 0;\n  for (let i = 0; i < 5000; i++) {\n    const base = start.plus({ [unit]: i * interval });\n    let cands = [base];\n    if (r.FREQ === 'WEEKLY' && byday) {\n      const monday = base.minus({ days: base.weekday - 1 });\n      cands = byday.map(wd => monday.plus({ days: wd - 1 })).filter(c => c >= start);\n    } else if (r.FREQ === 'DAILY' && byday) {\n      cands = byday.includes(base.weekday) ? [base] : [];\n    }\n    for (const c of cands) {\n      if (until && c > until) return out;\n      if (n >= count) return out;\n      n++;\n      if (c > winEnd) return out;\n      out.push(c);\n    }\n  }\n  return out;\n}\n\nconst overridden = {};\nfor (const e of events) {\n  if (e.UID && e['RECURRENCE-ID']) {\n    const rid = parseDate(e['RECURRENCE-ID'].value, e['RECURRENCE-ID'].params).dt.toMillis();\n    (overridden[e.UID.value] = overridden[e.UID.value] || new Set()).add(rid);\n  }\n}\n\nconst wanted = new Map();\nfor (const e of events) {\n  if (!e.UID || !e.DTSTART) continue;\n  if (((e.STATUS && e.STATUS.value) || '').toUpperCase() === 'CANCELLED') continue;\n  if (((e.TRANSP && e.TRANSP.value) || '').toUpperCase() === 'TRANSPARENT') continue;\n  const uid = e.UID.value.trim();\n  const s = parseDate(e.DTSTART.value, e.DTSTART.params);\n  if (!s.dt.isValid) continue;\n  let durMs;\n  let durDays = null;\n  if (e.DTEND) {\n    const en = parseDate(e.DTEND.value, e.DTEND.params).dt;\n    if (s.allDay) durDays = Math.max(1, Math.round(en.diff(s.dt, 'days').days));\n    else durMs = en.toMillis() - s.dt.toMillis();\n  } else if (e.DURATION) {\n    const d = parseDuration(e.DURATION.value);\n    if (s.allDay) durDays = Math.max(1, (d ? d.weeks * 7 + d.days : 1));\n    else durMs = d ? s.dt.plus(d).toMillis() - s.dt.toMillis() : 0;\n  } else if (s.allDay) durDays = 1;\n  if (!s.allDay && (!durMs || durMs < 15 * 60000)) durMs = Math.max(durMs || 0, 15 * 60000);\n\n  let starts;\n  if (e.RRULE && !e['RECURRENCE-ID']) {\n    starts = expand(s.dt, e.RRULE.value);\n    const ex = new Set((e.EXDATE || []).map(x => parseDate(x.value, x.params).dt.toMillis()));\n    const ov = overridden[uid] || new Set();\n    starts = starts.filter(d => !ex.has(d.toMillis()) && !ov.has(d.toMillis()));\n  } else {\n    starts = [s.dt];\n  }\n\n  const title = SHOW_TITLES && e.SUMMARY ? e.SUMMARY.value.replace(/\\\\,/g, ',') + ' (Proton)' : BUSY_TITLE;\n  for (const st of starts) {\n    const en = s.allDay ? st.plus({ days: durDays }) : st.plus({ milliseconds: durMs });\n    if (en <= winStart || st >= winEnd) continue;\n    const key = uid + '|' + (s.allDay ? st.toISODate() : st.toUTC().toISO());\n    wanted.set(key, {\n      action: 'create',\n      key,\n      summary: title,\n      allDay: s.allDay,\n      start: s.allDay ? st.toISODate() : st.toISO(),\n      end: s.allDay ? en.toISODate() : en.toISO(),\n      description: 'Synchronisé depuis Proton Calendar\\nproton-sync:' + key\n    });\n  }\n}\n\nconst existing = new Map();\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json || {};\n  if (!j.id) continue;\n  const m = /proton-sync:(\\S+)/.exec(j.description || '');\n  if (!m) continue;\n  const k = m[1];\n  if (existing.has(k) || !wanted.has(k)) out.push({ json: { action: 'delete', eventId: j.id, key: k } });\n  else existing.set(k, j.id);\n}\nfor (const [k, v] of wanted) if (!existing.has(k)) out.push({ json: v });\nreturn out;"
+      },
+      "id": "e0885894-cb33-4b37-9777-2a9e8f943382",
+      "name": "Calculer les différences",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.action }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "create"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7dd65697-9d32-4545-8dde-d75b063ee94f",
+      "name": "Créer ou supprimer ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "cachedResultName": "Agenda principal",
+          "mode": "list",
+          "value": "primary"
+        },
+        "start": "={{ $json.start }}",
+        "end": "={{ $json.end }}",
+        "useDefaultReminders": false,
+        "additionalFields": {
+          "allday": "={{ $json.allDay ? \"yes\" : \"no\" }}",
+          "description": "={{ $json.description }}",
+          "sendUpdates": "none",
+          "showMeAs": "opaque",
+          "summary": "={{ $json.summary }}",
+          "visibility": "private"
+        }
+      },
+      "id": "c790eafe-3d95-4754-b13e-523a332e6bd0",
+      "name": "Créer créneau occupé",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1200,
+        208
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "WpkhkgcHR6rjrJEf",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "cachedResultName": "Agenda principal",
+          "mode": "list",
+          "value": "primary"
+        },
+        "eventId": "={{ $json.eventId }}",
+        "options": {
+          "sendUpdates": "none"
+        }
+      },
+      "id": "b66b4654-78db-48a2-9f15-db8c21a7b033",
+      "name": "Supprimer créneau obsolète",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1200,
+        400
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "WpkhkgcHR6rjrJEf",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Sync Proton → Google\n1. Proton Calendar > Paramètres > Calendriers > Partager > « Partager avec n'importe qui » > vue limitée (occupé uniquement). Colle le lien dans « Récupérer agenda Proton ».\n2. Connecte ton compte Google Calendar sur les 3 nœuds Google.\n3. Fenêtre : 60 jours (WINDOW_DAYS dans le Code + timeMax du nœud Google). SHOW_TITLES = true pour copier les titres.\nLes créneaux sont marqués « proton-sync » dans la description : ne pas l'effacer.",
+        "height": 200,
+        "width": 780,
+        "color": 4
+      },
+      "id": "d9f0ada1-5e56-4ded-9625-6a5cfeb7a48e",
+      "name": "Sticky Note 39037024",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "8rbijivlqp7oe61iqqifjkthrcj3hapd@import.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Camille Perso"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $now.startOf(\"day\").toISO() }}",
+        "timeMax": "={{ $now.plus({ days: 60 }).toISO() }}",
+        "options": {
+          "query": "proton-sync"
+        }
+      },
+      "id": "721a1259-bfee-427a-ac01-bb6e161ce8c7",
+      "name": "Événements Proton déjà dans Google",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        304
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "WpkhkgcHR6rjrJEf",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-23T10:15:52.149Z",
+      "createdAt": "2026-11-23T10:15:52.149Z",
+      "role": "workflow:owner",
+      "workflowId": "ildJdMHsksMzPjuB",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-23T10:41:57.110Z",
+  "versionId": "4ce223d8-88b3-4161-b815-c4c72e1c8a80"
+}
