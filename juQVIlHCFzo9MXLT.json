@@ -1,0 +1,363 @@
+{
+  "active": true,
+  "activeVersion": {
+    "updatedAt": "2026-11-24T10:50:24.834Z",
+    "createdAt": "2026-11-24T10:50:24.834Z",
+    "versionId": "a607c834-4bc9-40ce-8ec4-139d31dff9b0",
+    "workflowId": "juQVIlHCFzo9MXLT",
+    "nodes": [
+      {
+        "parameters": {
+          "path": "notion-taches-k7q2m9x4.ics",
+          "responseMode": "responseNode",
+          "options": {},
+          "multipleMethods": true,
+          "httpMethod": [
+            "GET",
+            "HEAD"
+          ]
+        },
+        "id": "3a28ebd9-c975-4368-a7b9-5fba6ca3686f",
+        "name": "Flux ICS appelé par Proton",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          0,
+          304
+        ],
+        "webhookId": "444e6e8e-5183-4116-8e8e-ad2f9fb1faa3"
+      },
+      {
+        "parameters": {
+          "resource": "databasePage",
+          "operation": "getAll",
+          "databaseId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "1d502d84a064816fa1fcc10f2b3c3e0b",
+            "cachedResultName": "Tasks Yummigo"
+          },
+          "returnAll": true,
+          "simple": false,
+          "filterType": "json",
+          "filterJson": "{\"and\":[{\"property\":\"Status\",\"status\":{\"does_not_equal\":\"Done\"}},{\"property\":\"Due\",\"date\":{\"is_not_empty\":true}},{\"or\":[{\"property\":\"Type\",\"select\":{\"is_empty\":true}},{\"property\":\"Type\",\"select\":{\"does_not_equal\":\"Rendez-vous\"}}]}]}",
+          "options": {}
+        },
+        "id": "79f10300-d8ec-4cf1-b0c2-0f59813b46d9",
+        "name": "Tâches Yummigo non terminées",
+        "type": "n8n-nodes-base.notion",
+        "typeVersion": 2.2,
+        "position": [
+          240,
+          304
+        ],
+        "alwaysOutputData": true,
+        "credentials": {
+          "notionApi": {
+            "id": "mqDw3eY4CiVoVKNf",
+            "name": "Notion account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const PREFIX = '';\nconst DEFAULT_MINUTES = 30;\n\nfunction esc(s) {\n  return String(s || '').replace(/\\\\/g, '\\\\\\\\').replace(/;/g, '\\\\;').replace(/,/g, '\\\\,').replace(/\\r?\\n/g, '\\\\n');\n}\nfunction fold(line) {\n  const out = [];\n  let rest = line;\n  while (rest.length > 73) { out.push(rest.slice(0, 73)); rest = ' ' + rest.slice(73); }\n  out.push(rest);\n  return out.join('\\r\\n');\n}\nfunction utc(dt) { return dt.toUTC().toFormat(\"yyyyMMdd'T'HHmmss'Z'\"); }\nfunction plain(arr) { return (arr || []).map(t => t.plain_text || '').join(''); }\n\nconst stamp = utc(DateTime.now());\nconst lines = [\n  'BEGIN:VCALENDAR',\n  'VERSION:2.0',\n  'PRODID:-//Yummigo//Notion Tasks//FR',\n  'CALSCALE:GREGORIAN',\n  'METHOD:PUBLISH',\n  'X-WR-CALNAME:Tâches Notion',\n  'X-WR-TIMEZONE:Europe/Paris',\n  'REFRESH-INTERVAL;VALUE=DURATION:PT1H',\n  'X-PUBLISHED-TTL:PT1H'\n];\n\nfor (const item of $input.all()) {\n  const p = item.json || {};\n  if (!p.id || !p.properties) continue;\n  const props = p.properties;\n  const due = props.Due && props.Due.date;\n  if (!due || !due.start) continue;\n  const title = plain(props.Name && props.Name.title) || 'Sans titre';\n  const desc = plain(props.Description && props.Description.rich_text);\n  const status = props.Status && props.Status.status ? props.Status.status.name : '';\n  const isTimed = due.start.length > 10;\n\n  lines.push('BEGIN:VEVENT');\n  lines.push('UID:' + p.id + '@notion-yummigo');\n  lines.push('DTSTAMP:' + stamp);\n  if (isTimed) {\n    const st = DateTime.fromISO(due.start, { setZone: true });\n    let en = due.end ? DateTime.fromISO(due.end, { setZone: true }) : st.plus({ minutes: DEFAULT_MINUTES });\n    if (en <= st) en = st.plus({ minutes: DEFAULT_MINUTES });\n    lines.push('DTSTART:' + utc(st));\n    lines.push('DTEND:' + utc(en));\n  } else {\n    const st = DateTime.fromISO(due.start.slice(0, 10));\n    const en = due.end ? DateTime.fromISO(due.end.slice(0, 10)).plus({ days: 1 }) : st.plus({ days: 1 });\n    lines.push('DTSTART;VALUE=DATE:' + st.toFormat('yyyyMMdd'));\n    lines.push('DTEND;VALUE=DATE:' + en.toFormat('yyyyMMdd'));\n  }\n  lines.push(fold('SUMMARY:' + esc(PREFIX + title + (status === 'Doing' ? ' (en cours)' : ''))));\n  lines.push(fold('DESCRIPTION:' + esc((desc ? desc + '\\n\\n' : '') + (p.url || ''))));\n  if (p.url) lines.push(fold('URL:' + p.url));\n  lines.push('TRANSP:TRANSPARENT');\n  lines.push('END:VEVENT');\n}\nlines.push('END:VCALENDAR');\nreturn [{ json: { ics: lines.join('\\r\\n') + '\\r\\n' } }];"
+        },
+        "id": "2672ba03-a001-4177-88bb-3ba6c494462a",
+        "name": "Construire le calendrier ICS",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          480,
+          304
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "text",
+          "responseBody": "={{ $json.ics }}",
+          "options": {
+            "responseCode": 200,
+            "responseHeaders": {
+              "entries": [
+                {
+                  "name": "Content-Type",
+                  "value": "text/calendar; charset=utf-8"
+                },
+                {
+                  "name": "Content-Disposition",
+                  "value": "inline; filename=\"taches-notion.ics\""
+                }
+              ]
+            },
+            "enableStreaming": false
+          }
+        },
+        "id": "a78af234-eb07-461d-8173-007f1a833580",
+        "name": "Renvoyer le fichier ICS",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          720,
+          304
+        ]
+      },
+      {
+        "parameters": {
+          "content": "## Tâches Notion → Proton\n1. Active ce workflow.\n2. Copie l'URL de production du webhook.\n3. Proton Calendar > « + » à côté de « Autres agendas » > « Ajouter un agenda depuis un lien » > colle l'URL.\nFiltre : Tasks Yummigo, statut ≠ Done, avec une date Due. Les tâches sans heure apparaissent en journée entière.",
+          "height": 200,
+          "width": 540,
+          "color": 4
+        },
+        "id": "12061e73-cd5e-4800-8824-6ab8a3658eac",
+        "name": "Sticky Note 262d8c20",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -96,
+          48
+        ]
+      }
+    ],
+    "connections": {
+      "Flux ICS appelé par Proton": {
+        "main": [
+          [
+            {
+              "node": "Tâches Yummigo non terminées",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Tâches Yummigo non terminées",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Tâches Yummigo non terminées": {
+        "main": [
+          [
+            {
+              "node": "Construire le calendrier ICS",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Construire le calendrier ICS": {
+        "main": [
+          [
+            {
+              "node": "Renvoyer le fichier ICS",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Camille Admin",
+    "name": null,
+    "description": null,
+    "autosaved": false
+  },
+  "activeVersionId": "a607c834-4bc9-40ce-8ec4-139d31dff9b0",
+  "connections": {
+    "Flux ICS appelé par Proton": {
+      "main": [
+        [
+          {
+            "node": "Tâches Yummigo non terminées",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tâches Yummigo non terminées",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tâches Yummigo non terminées": {
+      "main": [
+        [
+          {
+            "node": "Construire le calendrier ICS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construire le calendrier ICS": {
+      "main": [
+        [
+          {
+            "node": "Renvoyer le fichier ICS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-11-23T10:19:53.531Z",
+  "id": "juQVIlHCFzo9MXLT",
+  "isArchived": false,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "name": "Tâches Notion → agenda Proton (flux ICS)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "notion-taches-k7q2m9x4.ics",
+        "responseMode": "responseNode",
+        "options": {},
+        "multipleMethods": true,
+        "httpMethod": [
+          "GET",
+          "HEAD"
+        ]
+      },
+      "id": "3a28ebd9-c975-4368-a7b9-5fba6ca3686f",
+      "name": "Flux ICS appelé par Proton",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        304
+      ],
+      "webhookId": "444e6e8e-5183-4116-8e8e-ad2f9fb1faa3"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1d502d84a064816fa1fcc10f2b3c3e0b",
+          "cachedResultName": "Tasks Yummigo"
+        },
+        "returnAll": true,
+        "simple": false,
+        "filterType": "json",
+        "filterJson": "{\"and\":[{\"property\":\"Status\",\"status\":{\"does_not_equal\":\"Done\"}},{\"property\":\"Due\",\"date\":{\"is_not_empty\":true}},{\"or\":[{\"property\":\"Type\",\"select\":{\"is_empty\":true}},{\"property\":\"Type\",\"select\":{\"does_not_equal\":\"Rendez-vous\"}}]}]}",
+        "options": {}
+      },
+      "id": "79f10300-d8ec-4cf1-b0c2-0f59813b46d9",
+      "name": "Tâches Yummigo non terminées",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        304
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const PREFIX = '';\nconst DEFAULT_MINUTES = 30;\n\nfunction esc(s) {\n  return String(s || '').replace(/\\\\/g, '\\\\\\\\').replace(/;/g, '\\\\;').replace(/,/g, '\\\\,').replace(/\\r?\\n/g, '\\\\n');\n}\nfunction fold(line) {\n  const out = [];\n  let rest = line;\n  while (rest.length > 73) { out.push(rest.slice(0, 73)); rest = ' ' + rest.slice(73); }\n  out.push(rest);\n  return out.join('\\r\\n');\n}\nfunction utc(dt) { return dt.toUTC().toFormat(\"yyyyMMdd'T'HHmmss'Z'\"); }\nfunction plain(arr) { return (arr || []).map(t => t.plain_text || '').join(''); }\n\nconst stamp = utc(DateTime.now());\nconst lines = [\n  'BEGIN:VCALENDAR',\n  'VERSION:2.0',\n  'PRODID:-//Yummigo//Notion Tasks//FR',\n  'CALSCALE:GREGORIAN',\n  'METHOD:PUBLISH',\n  'X-WR-CALNAME:Tâches Notion',\n  'X-WR-TIMEZONE:Europe/Paris',\n  'REFRESH-INTERVAL;VALUE=DURATION:PT1H',\n  'X-PUBLISHED-TTL:PT1H'\n];\n\nfor (const item of $input.all()) {\n  const p = item.json || {};\n  if (!p.id || !p.properties) continue;\n  const props = p.properties;\n  const due = props.Due && props.Due.date;\n  if (!due || !due.start) continue;\n  const title = plain(props.Name && props.Name.title) || 'Sans titre';\n  const desc = plain(props.Description && props.Description.rich_text);\n  const status = props.Status && props.Status.status ? props.Status.status.name : '';\n  const isTimed = due.start.length > 10;\n\n  lines.push('BEGIN:VEVENT');\n  lines.push('UID:' + p.id + '@notion-yummigo');\n  lines.push('DTSTAMP:' + stamp);\n  if (isTimed) {\n    const st = DateTime.fromISO(due.start, { setZone: true });\n    let en = due.end ? DateTime.fromISO(due.end, { setZone: true }) : st.plus({ minutes: DEFAULT_MINUTES });\n    if (en <= st) en = st.plus({ minutes: DEFAULT_MINUTES });\n    lines.push('DTSTART:' + utc(st));\n    lines.push('DTEND:' + utc(en));\n  } else {\n    const st = DateTime.fromISO(due.start.slice(0, 10));\n    const en = due.end ? DateTime.fromISO(due.end.slice(0, 10)).plus({ days: 1 }) : st.plus({ days: 1 });\n    lines.push('DTSTART;VALUE=DATE:' + st.toFormat('yyyyMMdd'));\n    lines.push('DTEND;VALUE=DATE:' + en.toFormat('yyyyMMdd'));\n  }\n  lines.push(fold('SUMMARY:' + esc(PREFIX + title + (status === 'Doing' ? ' (en cours)' : ''))));\n  lines.push(fold('DESCRIPTION:' + esc((desc ? desc + '\\n\\n' : '') + (p.url || ''))));\n  if (p.url) lines.push(fold('URL:' + p.url));\n  lines.push('TRANSP:TRANSPARENT');\n  lines.push('END:VEVENT');\n}\nlines.push('END:VCALENDAR');\nreturn [{ json: { ics: lines.join('\\r\\n') + '\\r\\n' } }];"
+      },
+      "id": "2672ba03-a001-4177-88bb-3ba6c494462a",
+      "name": "Construire le calendrier ICS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.ics }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/calendar; charset=utf-8"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "inline; filename=\"taches-notion.ics\""
+              }
+            ]
+          },
+          "enableStreaming": false
+        }
+      },
+      "id": "a78af234-eb07-461d-8173-007f1a833580",
+      "name": "Renvoyer le fichier ICS",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Tâches Notion → Proton\n1. Active ce workflow.\n2. Copie l'URL de production du webhook.\n3. Proton Calendar > « + » à côté de « Autres agendas » > « Ajouter un agenda depuis un lien » > colle l'URL.\nFiltre : Tasks Yummigo, statut ≠ Done, avec une date Due. Les tâches sans heure apparaissent en journée entière.",
+        "height": 200,
+        "width": 540,
+        "color": 4
+      },
+      "id": "12061e73-cd5e-4800-8824-6ab8a3658eac",
+      "name": "Sticky Note 262d8c20",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        48
+      ]
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "fg7LM2HGr5nJOPZX",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-23T10:19:53.531Z",
+      "createdAt": "2026-11-23T10:19:53.531Z",
+      "role": "workflow:owner",
+      "workflowId": "juQVIlHCFzo9MXLT",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2026-12-04T13:26:21.097Z",
+  "versionId": "a607c834-4bc9-40ce-8ec4-139d31dff9b0"
+}
