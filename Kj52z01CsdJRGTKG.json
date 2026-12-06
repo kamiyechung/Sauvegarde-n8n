@@ -1,0 +1,121 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Agenda principal 2 semaines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agenda principal 2 semaines": {
+      "main": [
+        [
+          {
+            "node": "Resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-11-24T10:40:55.322Z",
+  "id": "Kj52z01CsdJRGTKG",
+  "isArchived": true,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "name": "TEMP inspection agenda principal",
+  "nodes": [
+    {
+      "id": "37900b7e-e492-4e78-b95d-231e7bf60139",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d03f4ab5-e15c-4991-9756-3e8145912f30",
+      "name": "Agenda principal 2 semaines",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "event",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "primary",
+          "cachedResultName": "Agenda principal"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $now.startOf(\"day\").toISO() }}",
+        "timeMax": "={{ $now.plus({ days: 14 }).toISO() }}",
+        "options": {
+          "singleEvents": true
+        }
+      },
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "WpkhkgcHR6rjrJEf",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "id": "a6e5cc05-96f1-42b3-8a0e-0be507a20df0",
+      "name": "Resume",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{ json: { list: $input.all().map(i => [i.json.summary, (i.json.start||{}).dateTime || (i.json.start||{}).date, (i.json.creator||{}).email, (i.json.organizer||{}).email, String(i.json.description||'').slice(0,80), i.json.iCalUID].join(' | ')) } }];"
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": null,
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-24T10:40:55.322Z",
+      "createdAt": "2026-11-24T10:40:55.322Z",
+      "role": "workflow:owner",
+      "workflowId": "Kj52z01CsdJRGTKG",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-24T10:41:17.244Z",
+  "versionId": "e57f1983-f115-4390-bd8d-b1119098021a"
+}
