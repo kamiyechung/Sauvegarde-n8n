@@ -1,0 +1,178 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Copies dans agenda principal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copies dans agenda principal": {
+      "main": [
+        [
+          {
+            "node": "Seulement les copies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seulement les copies": {
+      "main": [
+        [
+          {
+            "node": "Supprimer copie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-11-24T10:02:00.476Z",
+  "id": "RNO3xzpPpA45p8XM",
+  "isArchived": true,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "name": "TEMP nettoyage copies Proton agenda principal",
+  "nodes": [
+    {
+      "id": "f1f190c6-4e90-4d63-9db5-ec53934f8241",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "0d5ffe24-310a-49ce-a38b-e4cf217bca7a",
+      "name": "Copies dans agenda principal",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "event",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "primary",
+          "cachedResultName": "Agenda principal"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $now.minus({ days: 7 }).toISO() }}",
+        "timeMax": "={{ $now.plus({ days: 120 }).toISO() }}",
+        "options": {
+          "query": "proton-sync",
+          "singleEvents": true
+        }
+      },
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "WpkhkgcHR6rjrJEf",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "id": "f3478fba-1287-4cdf-8533-9d08b8ce4901",
+      "name": "Seulement les copies",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.description }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              },
+              "rightValue": "proton-sync:"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "01b4b5fc-9d45-4d54-b189-d68cfa3f0c03",
+      "name": "Supprimer copie",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "resource": "event",
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "primary",
+          "cachedResultName": "Agenda principal"
+        },
+        "eventId": "={{ $json.id }}",
+        "options": {
+          "sendUpdates": "none"
+        }
+      },
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "WpkhkgcHR6rjrJEf",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": null,
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-24T10:02:00.476Z",
+      "createdAt": "2026-11-24T10:02:00.476Z",
+      "role": "workflow:owner",
+      "workflowId": "RNO3xzpPpA45p8XM",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-24T10:03:16.382Z",
+  "versionId": "8944d835-e240-48d2-a634-5ea55ec504d6"
+}
