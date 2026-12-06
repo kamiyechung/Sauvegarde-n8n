@@ -1,0 +1,302 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Récupération de l'audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Récupération de l'audio": {
+      "main": [
+        [
+          {
+            "node": "Télécharger audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Télécharger audio": {
+      "main": [
+        [
+          {
+            "node": "Transcription Mistral",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcription Mistral": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Update a company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-09-24T09:57:28.492Z",
+  "id": "MxdtODKSLbIqau34",
+  "isArchived": true,
+  "meta": null,
+  "name": "Transcripts appels CSM",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -96
+      ],
+      "id": "00d856da-1db2-4225-b9fd-62aac0ac4a90",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es un assistant chargé de transformer un transcript d’appel client en compte rendu CRM court, factuel et exploitable.\n\nÀ partir du transcript ci-dessous, rédige un compte rendu synthétique destiné à être ajouté dans HubSpot.\n\nRègles :\n\n* Ne conserve que les informations utiles au suivi de la relation client.\n* Ne fais aucune supposition.\n* N’invente aucune information absente du transcript.\n* Distingue clairement les faits confirmés des éléments à vérifier.\n* Si une information est présentée comme une hypothèse, une impression ou une estimation, conserve cette nuance.\n* N’intègre pas les échanges de politesse, hésitations ou détails sans intérêt commercial.\n* N’intègre pas les informations explicitement confidentielles ou dites \"entre nous\", sauf si elles sont indispensables au suivi du compte.\n* Mets en avant les besoins exprimés, risques, opportunités, décisions et prochaines actions.\n* Le compte rendu doit pouvoir être lu en moins d’une minute.\n* Utilise des phrases courtes.\n* Évite le jargon commercial inutile.\n* Ne donne pas ton avis.\n\nFormat attendu :\n\n**Résumé**\n2 à 4 phrases maximum avec les principaux éléments de l’appel.\n\n**Besoins / enjeux**\n\n* Maximum 3 points.\n\n**Opportunités / risques**\n\n* Maximum 3 points.\n* N’affiche cette section que si le transcript contient réellement des éléments pertinents.\n\n**Actions à suivre**\n\n* Action\n* Responsable si identifiable\n* Échéance si elle est mentionnée dans le transcript\n\nTranscript :\n\n\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        608,
+        -144
+      ],
+      "id": "52fc9696-cc87-441a-a69b-30e91ff7f652",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        320,
+        192
+      ],
+      "id": "e9c99cce-8a4d-44c6-b374-932083d05217",
+      "name": "Mistral Cloud Chat Model",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "lgweG6axHMGuDhtC",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.mistral.ai/v1/audio/transcriptions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "mistralCloudApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "voxtral-mini-latest"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "language",
+              "value": "fr"
+            },
+            {
+              "name": "diarize",
+              "value": "true"
+            },
+            {
+              "name": "timestamp_granularities[]",
+              "value": "segment"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        368,
+        -144
+      ],
+      "id": "532b7dca-dd6d-44cf-ae1f-8ffbbcea7790",
+      "name": "Transcription Mistral",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "lgweG6axHMGuDhtC",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        608,
+        224
+      ],
+      "id": "103d496f-f0d6-4ee3-9e9f-4e2ef3fc02ff",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "resource": "company",
+        "operation": "update",
+        "companyId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "updateFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        -144
+      ],
+      "id": "0904637d-f44e-4d2c-ace4-4982f4049369",
+      "name": "Update a company"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "audio_source",
+              "name": "audio_source",
+              "value": "={{ $json.audio_url || 'https://huggingface.co/datasets/AxonData/french-call-center-speech-dataset/blob/main/Call%20center%20data%20samples%20FR/1738598108.49385%20(FR%20Customer%20Support%20Call)/2025-02-03%2016_57_41_1738598261.49391.mp3' }}",
+              "type": "string"
+            },
+            {
+              "id": "file_url",
+              "name": "file_url",
+              "value": "={{ ($json.audio_url || 'https://huggingface.co/datasets/AxonData/french-call-center-speech-dataset/resolve/main/Call%20center%20data%20samples%20FR/1738598108.49385%20%28FR%20Customer%20Support%20Call%29/2025-02-03%2016_57_41_1738598261.49391.mp3').replace('/blob/main/', '/resolve/main/').replace(/\\(/g, '%28').replace(/\\)/g, '%29') }}",
+              "type": "string"
+            },
+            {
+              "id": "model",
+              "name": "model",
+              "value": "voxtral-mini-latest",
+              "type": "string"
+            },
+            {
+              "id": "language",
+              "name": "language",
+              "value": "fr",
+              "type": "string"
+            },
+            {
+              "id": "diarize",
+              "name": "diarize",
+              "value": "true",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        -144
+      ],
+      "id": "e38e30b6-967e-4de5-af3e-2a26f7c223b0",
+      "name": "Récupération de l'audio"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.file_url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        144,
+        -144
+      ],
+      "id": "download-audio-hf-001",
+      "name": "Télécharger audio"
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-09-24T09:57:28.492Z",
+      "createdAt": "2026-09-24T09:57:28.492Z",
+      "role": "workflow:owner",
+      "workflowId": "MxdtODKSLbIqau34",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-03T13:58:19.772Z",
+  "versionId": "99c97d66-1da8-4aa2-8dcf-0a43c60ae6dc"
+}
