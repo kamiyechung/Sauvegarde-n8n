@@ -1,0 +1,521 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Formulaire envoyé": {
+      "main": [
+        [
+          {
+            "node": "Email pro ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email pro ?": {
+      "main": [
+        [
+          {
+            "node": "Créer le contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contact à vérifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer le contact": {
+      "main": [
+        [
+          {
+            "node": "Email de bienvenue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email de bienvenue": {
+      "main": [
+        [
+          {
+            "node": "Prévenir Sophie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contact à vérifier": {
+      "main": [
+        [
+          {
+            "node": "Prévenir Sophie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-11-12T19:17:57.798Z",
+  "id": "NwN9cec0VDVzdO0o",
+  "isArchived": false,
+  "meta": null,
+  "name": "Wemodo – Démo – Le scénario de Sophie",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1 · Déclencheur\nCe qui lance le scénario : un formulaire est envoyé.",
+        "height": 380,
+        "width": 260,
+        "color": 2
+      },
+      "id": "45cfad21-97f7-4e33-8291-3d4c324292dc",
+      "name": "Note 2abd7b",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4 · Logique\nOn ne continue que si… l'email est professionnel.",
+        "height": 380,
+        "width": 260,
+        "color": 3
+      },
+      "id": "27d532af-8f56-42f0-8cfa-35c53274f714",
+      "name": "Note 42740b",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 · Actions\nUne étape = un verbe d'action. L'ordre compte.",
+        "height": 580,
+        "width": 800,
+        "color": 6
+      },
+      "id": "b5371262-a525-42c1-9255-71f57acdbb24",
+      "name": "Note ea95e6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        528,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 · Données\nOuvrez un nœud : à gauche les données qui entrent, à droite celles qui sortent.\nMapping : « Société » du formulaire → colonne « Entreprise » du Sheet.",
+        "height": 170,
+        "width": 800,
+        "color": 5
+      },
+      "id": "90833dce-72e6-4e3f-81fe-11e674745bca",
+      "name": "Note 3ea9bb",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        528,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Contactez le cabinet",
+        "formDescription": "Parlez-nous de votre projet, on vous répond sous 24 h.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Prénom",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Société"
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "247ccfaf-4c9c-44d6-bd44-9981dac406c5",
+      "name": "Formulaire envoyé",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        304
+      ],
+      "webhookId": "20ac5a6b-b203-411e-8f9e-490a17ad179a"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a0fcb010-82f7-4176-956d-52e1a3d2e28e",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "@gmail.",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "b9eb1cfd-9bb8-41f9-beb0-4c1b93f33c1b",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "@hotmail.",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "5e7132d3-6d7e-44a9-ad09-72584256856d",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "@yahoo.",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "82cbe3c5-38bc-4f5a-9f01-0163938719a7",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "@outlook.",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "6f43de29-bf2a-4bb0-8ffb-d559d719f62b",
+      "name": "Email pro ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1luG8CaWJO-7DuUFzholNDrxogF8KlIuTpqt1It1LeeQ",
+          "mode": "list",
+          "cachedResultName": "Formulaire de Sophie",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1luG8CaWJO-7DuUFzholNDrxogF8KlIuTpqt1It1LeeQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1luG8CaWJO-7DuUFzholNDrxogF8KlIuTpqt1It1LeeQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Prénom": "={{ $('Formulaire envoyé').item.json['Prénom'] }}",
+            "Email": "={{ $('Formulaire envoyé').item.json['Email'] }}",
+            "Entreprise": "={{ $('Formulaire envoyé').item.json['Société'] }}",
+            "Message": "={{ $('Formulaire envoyé').item.json['Message'] }}",
+            "Statut": "Prospect",
+            "Date": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Prénom",
+              "displayName": "Prénom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Entreprise",
+              "displayName": "Entreprise",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Statut",
+              "displayName": "Statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "52761c2f-da54-480b-9789-9336d163a536",
+      "name": "Créer le contact",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        608,
+        208
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "j18Ymuvtw5Nk0Fb7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Formulaire envoyé').item.json['Email'] }}",
+        "subject": "=Bienvenue {{ $('Formulaire envoyé').item.json['Prénom'] }} !",
+        "emailType": "text",
+        "message": "=Bonjour {{ $('Formulaire envoyé').item.json['Prénom'] }},\n\nMerci pour votre message, nous l'avons bien reçu.\nSophie revient vers vous sous 24 h pour en parler.\n\nÀ très vite,\nL'équipe du cabinet",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5e6b141d-e21a-4af7-9718-ee385687fbe8",
+      "name": "Email de bienvenue",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        864,
+        208
+      ],
+      "webhookId": "d38bdb33-0aa7-4f0c-a512-0e0039e775d8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5FjNZw1OOw8mvK1d",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1luG8CaWJO-7DuUFzholNDrxogF8KlIuTpqt1It1LeeQ",
+          "mode": "list",
+          "cachedResultName": "Formulaire de Sophie",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1luG8CaWJO-7DuUFzholNDrxogF8KlIuTpqt1It1LeeQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1luG8CaWJO-7DuUFzholNDrxogF8KlIuTpqt1It1LeeQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Prénom": "={{ $('Formulaire envoyé').item.json['Prénom'] }}",
+            "Email": "={{ $('Formulaire envoyé').item.json['Email'] }}",
+            "Entreprise": "={{ $('Formulaire envoyé').item.json['Société'] }}",
+            "Message": "={{ $('Formulaire envoyé').item.json['Message'] }}",
+            "Statut": "À vérifier",
+            "Date": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Prénom",
+              "displayName": "Prénom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Entreprise",
+              "displayName": "Entreprise",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Statut",
+              "displayName": "Statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "2db80e50-b411-4908-8895-39fded4f2266",
+      "name": "Contact à vérifier",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        608,
+        432
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "j18Ymuvtw5Nk0Fb7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "camille.huguet@pm.me",
+        "subject": "=Nouveau contact : {{ $('Formulaire envoyé').item.json['Prénom'] }} ({{ $('Formulaire envoyé').item.json['Société'] }})",
+        "emailType": "text",
+        "message": "=Nouveau contact reçu via le formulaire.\n\nPrénom : {{ $('Formulaire envoyé').item.json['Prénom'] }}\nEmail : {{ $('Formulaire envoyé').item.json['Email'] }}\nSociété : {{ $('Formulaire envoyé').item.json['Société'] }}\nMessage : {{ $('Formulaire envoyé').item.json['Message'] }}\n\nLa fiche est dans le Google Sheet.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "8542884c-3851-48a1-9ca1-cc38405d8245",
+      "name": "Prévenir Sophie",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        304
+      ],
+      "webhookId": "16059d0e-2b9b-4620-a3de-1fc18616e494",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5FjNZw1OOw8mvK1d",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-12T19:17:57.798Z",
+      "createdAt": "2026-11-12T19:17:57.798Z",
+      "role": "workflow:owner",
+      "workflowId": "NwN9cec0VDVzdO0o",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-12T19:52:56.765Z",
+  "versionId": "48d89f0a-ad19-48e0-9628-6b56967a123d"
+}
