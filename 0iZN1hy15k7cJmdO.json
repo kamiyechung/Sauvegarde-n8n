@@ -1,0 +1,972 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract JSON-LD": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Séparation ingredients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Extract JSON-LD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Insert or update rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normalize ingredient",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Normalize ingredient": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Select rows from a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stock ID recette": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        []
+      ]
+    },
+    "Séparation ingredients": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        []
+      ]
+    },
+    "Ollama Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        []
+      ]
+    },
+    "Select rows from a table": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert or update rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Stock ID recette",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-08-13T17:27:48.361Z",
+  "id": "0iZN1hy15k7cJmdO",
+  "isArchived": true,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Import recettes Google Sheets vers Supabase",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "mistral:7b-instruct",
+        "options": {
+          "temperature": 0.3,
+          "topK": 10,
+          "topP": 0.1,
+          "frequencyPenalty": 0.3,
+          "numCtx": 4096
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        1056
+      ],
+      "id": "8e6421b3-6a00-4820-85de-c58c4ac63831",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "C2ejebWhR6zEoNIL",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst recipes = [];\n\nfor (const item of items) {\n  const dataString = item.json.data;\n  \n  if (!dataString || typeof dataString !== 'string') continue;\n  \n  try {\n    const parsedData = JSON.parse(dataString);\n    \n    if (!parsedData.data || !Array.isArray(parsedData.data)) continue;\n    \n    for (const element of parsedData.data) {\n      if (!element.results || !Array.isArray(element.results)) continue;\n      \n      for (const result of element.results) {\n        try {\n          const jsonData = JSON.parse(result.html);\n          \n          let recipeData = null;\n          if (jsonData['@type'] === 'Recipe') {\n            recipeData = jsonData;\n          } else if (jsonData['@graph']) {\n            recipeData = jsonData['@graph'].find(item => item['@type'] === 'Recipe');\n          }\n          \n          if (recipeData) {\n            recipes.push({\n              titre: recipeData.name,\n              description: recipeData.description?.replace(/<[^>]*>/g, ''),\n              categorie: recipeData.recipeCategory,\n              temps_preparation: recipeData.prepTime,\n              temps_cuisson: recipeData.cookTime,\n              temps_total: recipeData.totalTime,\n              portions: recipeData.recipeYield,\n              ingredients: recipeData.recipeIngredient || [],\n              etapes: (recipeData.recipeInstructions || []).map(step => ({\n                nom: step.name || '',\n                texte: step.text || step\n              })),\n              auteur: recipeData.author?.name || recipeData.author,\n              image: Array.isArray(recipeData.image) ? recipeData.image[0] : recipeData.image,\n              note: recipeData.aggregateRating ? {\n                valeur: recipeData.aggregateRating.ratingValue,\n                nombre_avis: recipeData.aggregateRating.reviewCount\n              } : null,\n              url: recipeData.url\n            });\n          }\n        } catch (e) {\n          console.error('Erreur parsing result.html:', e.message);\n        }\n      }\n    }\n  } catch (e) {\n    console.error('Erreur parsing dataString:', e.message);\n  }\n}\n\n// Retourner un JSON stringifié pour Ollama\nreturn [{\n  json: {\n    recette_json: JSON.stringify(recipes[0] || {}, null, 2)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        832
+      ],
+      "id": "eafc0cd9-5e36-464a-a2d3-439e15c839d9",
+      "name": "Extract JSON-LD"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es un rédacteur de recettes qui transforme des recettes brutes en recettes structurées pour une base de données.\n\nENTRÉE :\n{{ $json.recette_json }}\n\nTÂCHE :\nReformule les instructions uniquement. Garde les ingrédients et temps identiques. Si c'est une tarte au citron, ça reste une tarte au citron.\n\nSTYLE :\n- Ton chaleureux et accessible pour débutants\n- Étapes à l'impératif, courtes, avec repères visuels (couleur, texture, durée)\n- Recette appétissante, pas de techniques compliquées\n- Unités françaises normalisées (g, cl, cuillères à soupe)\n\nRÈGLES JSON STRICTES :\n- Réponds UNIQUEMENT avec le JSON brut, sans texte avant/après\n- AUCUNE balise markdown, AUCUN triple backtick\n- AUCUN préfixe dans les textes (pas de \"01:\" ou numérotation)\n- Quantités en nombres décimaux, JAMAIS de fractions\n- Si info absente : laisse vide\n- Category : UNE SEULE valeur parmi \"entrée\", \"plat\", \"dessert\", \"accompagnement\"\n- Difficulty : \"facile\", \"moyen\" ou \"difficile\"\n- Season : UNE OU DEUX saisons max séparées par virgule (\"été\" ou \"printemps, été\")\n- Temps en minutes (nombres uniquement, sans \"min\")\n- Si la recette indique \"sel\" et \"poivre\" créé 2 ingrédients distincts\n- Mets l'ingrédient principal au début et la cuisson/format ensuite: \"céléri, branche\", \"veau, sauté de\"\n- Ne mets pas de \"(s)\" accorde s'il y a plusieurs éléments mais ne mets pas de parenthèses. Exemple : \"1 carotte\", \"2 carottes\"\n\nSTRUCTURE EXACTE :\n{\n  \"title\": \"string\",\n  \"description\": \"string (2 phrases max décrivant le plat)\",\n  \"category\": \"plat\",\n  \"servings_default\": 6,\n  \"prep_time\": \"30\",\n  \"cook_time\": \"25\",\n  \"minutes_total\": \"55\",\n  \"difficulty\": \"moyen\",\n  \"season\": \"automne\",\n  \"instructions\": [\n    {\"step\": 1, \"text\": \"Préchauffez le four à 180°C\"},\n    {\"step\": 2, \"text\": \"Mélangez la farine et le beurre jusqu'à obtenir une pâte sablée\"}\n  ],\n  \"ingredients\": [\n    {\"name\": \"farine\", \"quantity\": 250, \"unit\": \"g\"},\n    {\"name\": \"beurre\", \"quantity\": 125, \"unit\": \"g\"}\n  ]\n}\n\nAvant de répondre, vérifie que ton JSON est valide (virgules, guillemets, accolades).\nRéponds maintenant avec le JSON uniquement :",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -448,
+        832
+      ],
+      "id": "e90dee81-8f32-4034-9e40-6aaa1027a025",
+      "name": "AI Agent1",
+      "retryOnFail": true,
+      "maxTries": 5
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://browserless:3000/scrape",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"url\": \"{{ $json.Url }}\",\n  \"elements\": [\n    {\n      \"selector\": \"script[type='application/ld+json']\"\n    }\n  ],\n  \"gotoOptions\": {\n    \"waitUntil\": \"networkidle2\"\n  },\n  \"waitFor\": 2000\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -896,
+        832
+      ],
+      "id": "9fa85825-8e55-48af-abcf-2c5c78091ed8",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "recipe",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ab6461f4-0aae-4393-a6f3-f24b844a6c0e"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1cb473cb-a717-4933-a407-140ff3dadc64",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "ingredient",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        128,
+        832
+      ],
+      "id": "cb089fa5-fe80-434a-a50c-ca93c6e52318",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "const matchedIngredients = $input.all();\n\nfunction normalizeText(text) {\n  if (!text) return '';\n  \n  return text\n    .toLowerCase()\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/[''`]/g, \"'\")\n    .replace(/œ/g, 'oe')\n    .replace(/æ/g, 'ae')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction slugify(text) {\n  if (!text) return '';\n  \n  return text\n    .toLowerCase()\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/œ/g, 'oe')\n    .replace(/æ/g, 'ae')\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-+|-+$/g, '');\n}\n\nfunction getBaseForm(text) {\n  const normalized = normalizeText(text);\n  \n  const variations = {\n    'pommes de terre': 'pomme-de-terre',\n    'pomme de terre': 'pomme-de-terre',\n    'pdt': 'pomme-de-terre',\n    'patates': 'pomme-de-terre',\n    'pommes': 'pomme',\n    'oeufs': 'oeuf',\n    'tomates': 'tomate',\n    'oignons': 'oignon',\n    'gousses d\\'ail': 'ail',\n    'gousse d\\'ail': 'ail',\n    'pates': 'pate',\n    'coquillettes': 'pate',\n    'spaghettis': 'pate',\n    'escalope de poulet': 'poulet',\n    'escalopes de poulet': 'poulet',\n    'filet de poulet': 'poulet',\n    'filets de poulet': 'poulet',\n    'blanc de poulet': 'poulet',\n    'blancs de poulet': 'poulet',\n    'cuisse de poulet': 'poulet',\n    'cuisses de poulet': 'poulet',\n    'filet de saumon': 'saumon',\n    'pave de saumon': 'saumon',\n    'boite de thon': 'thon',\n    'fromage rape': 'fromage',\n    'emmental rape': 'emmental',\n    'gruyere rape': 'gruyere',\n    'pain de mie': 'pain',\n    'baguette': 'pain',\n    'creme fraiche': 'creme',\n    'creme liquide': 'creme',\n    'beurre doux': 'beurre',\n    'beurre demi-sel': 'beurre',\n    'huile d\\'olive': 'huile',\n    'concentre de tomate': 'tomate',\n    'tomates concassees': 'tomate',\n    'coulis de tomate': 'tomate',\n    'feuilles de lasagnes': 'lasagne',\n    'feuilles de lasagne': 'lasagne',\n    'feuilles d\\'epinards': 'epinard',\n    'feuilles d\\'epinard': 'epinard',\n    'pousses d\\'epinards': 'epinard',\n    'pousses d\\'epinard': 'epinard',\n    'feuilles de sauge': 'sauge',\n    'feuilles de laurier': 'laurier'\n  };\n  \n  if (variations[normalized]) {\n    return variations[normalized];\n  }\n  \n  let cleaned = normalized\n    .replace(/^(un|une|des|du|de la|le|la|les)\\s+/g, '')\n    .replace(/^(feuilles?|pousses?|brins?|gousses?|tranches?)\\s+(de|d')\\s+/g, '')\n    .replace(/\\s+(de|d'|en)\\s+/g, ' ')\n    .replace(/\\s+(frais|fraiche|rape|concasse|hache|tranche|entier|entiere)$/g, '');\n  \n  if (variations[cleaned]) {\n    return variations[cleaned];\n  }\n  \n  return slugify(cleaned.replace(/s$/, ''));\n}\n\nconsole.log('Nombre d\\'items:', matchedIngredients.length);\n\nreturn matchedIngredients.map(item => {\n  const name = item.json.name || item.json.ingredient;\n  const normalized = getBaseForm(name);\n  \n  console.log(`\"${name}\" → \"${normalized}\"`);\n  \n  return {\n    json: {\n      ...item.json,\n      normalized_search: normalized\n    }\n  };\n});"
+      },
+      "id": "91084cd6-7973-44ce-a6b2-2522b5bac809",
+      "name": "Normalize ingredient",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        1008
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1024,
+        656
+      ],
+      "id": "a9ae3307-2295-4f07-a609-48638deb3b28",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ingredientItem = $input.all()[0].json;\nconst originalItem = $input.all()[1].json;\n\nreturn [{\n  json: {\n    recipe_id: $('Supabase - Insert').first().json.id,  // ID de la recette\n    ingredient_id: ingredientItem.id,  // ID de l'ingrédient matché\n    quantity: originalItem.quantity,\n    unit: originalItem.unit,\n    original_ingredient: originalItem.name\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        800
+      ],
+      "id": "4c00a902-0b37-4c5e-88f2-730d5a308cf0",
+      "name": "Code in JavaScript1",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const recipeId = $input.first().json.id;\nconst items = $input.all();\n\nreturn items.map(item => ({\n  json: {\n    ...item.json,\n    recipe_id: recipeId\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        736
+      ],
+      "id": "b7ba28de-e83e-444b-b4bf-c17ff5c17a59",
+      "name": "Stock ID recette"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1920,
+        656
+      ],
+      "id": "2589c5fd-3119-4111-80e8-8681b7ff6d71",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.nanobananaapi.ai/api/v1/nanobanana/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Bearer",
+              "value": "\"08e915731a51944e1842acf3b9c606b8\""
+            },
+            {
+              "name": "prompt",
+              "value": "=Photo culinaire façon blog français, vue de trois-quarts à 45 degrés, lumière naturelle douce venant de la gauche, servi dan, arrière-plan flou neutre clair, profondeur de champ réduite, textures ultra-réalistes et détaillées, condensation/vapeur visible si pertinent, couleurs naturelles et appétissantes, composition équilibrée suivant la règle des tiers, aucun texte, hyperréaliste, 8k, qualité photographique"
+            },
+            {
+              "name": "type",
+              "value": "=TEXTTOIAMGE"
+            },
+            {
+              "name": "numImages",
+              "value": "1"
+            },
+            {
+              "name": "image_size",
+              "value": "1:1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1344,
+        -368
+      ],
+      "id": "104f7875-9051-47a7-a281-ac5ea9db7a2b",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "let data = $input.item.json.output;\n\ntry {\n  // Parse la string JSON\n  if (typeof data === 'string') {\n    data = JSON.parse(data);\n  }\n  \n  // Vérifie que le parsing a fonctionné\n  if (!data || !data.title || !data.ingredients) {\n    return [{\n      json: {\n        error: 'Parsing failed or data incomplete',\n        parsedData: data,\n        originalData: $input.item.json.output\n      }\n    }];\n  }\n  \n  return [\n    {\n      json: {\n        type: 'recipe',\n        title: data.title,\n        description: data.description,\n        category: data.category,\n        servings: data.servings_default,\n        prep_time: data.prep_time,\n        cook_time: data.cook_time,\n        total_time: data.minutes_total,\n        difficulty: data.difficulty,\n        season: data.season,\n        instructions: data.instructions\n      }\n    },\n    ...data.ingredients.map(ing => ({\n      json: {\n        type: 'ingredient',\n        name: ing.name,\n        quantity: ing.quantity,\n        unit: ing.unit\n      }\n    }))\n  ];\n  \n} catch (error) {\n  return [{\n    json: {\n      error: error.message,\n      stack: error.stack,\n      originalData: $input.item.json.output\n    }\n  }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        832
+      ],
+      "id": "90029b40-f47e-423f-a8e2-77c72f6adf85",
+      "name": "Séparation ingredients"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://wxushblwrcnzezgscvvi.supabase.co/rest/v1/rpc/chercher_ingredient_france",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"nom_recherche\": \"pate-canneloni\",\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1696,
+        512
+      ],
+      "id": "f0cf56d4-c5f4-44b9-b9d0-ccf7b4d10c74",
+      "name": "HTTP Request2",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "PPGMcebxGrT5POUo",
+          "name": "Supabase IA Meal Planner"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "19907a8d-eb4f-40b7-a0be-a25dae0d5cb0",
+              "leftValue": "={{ $json.similarity_score }}",
+              "rightValue": 0.25,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "1f9e29f2-5e53-46a2-8155-1812d69b2834",
+              "leftValue": "={{ $json.id && $json.id.trim() !== '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1344,
+        -144
+      ],
+      "id": "f0914e62-7b6a-4818-8ac1-e1094c4bff20",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:1.5b-instruct-q4_K_M",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -1280,
+        416
+      ],
+      "id": "36ac88b6-e01e-4fc0-878b-373c8e31d659",
+      "name": "Ollama Chat Model1",
+      "credentials": {
+        "ollamaApi": {
+          "id": "C2ejebWhR6zEoNIL",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1075c0e6-f278-48db-9f39-6edd95001ed7",
+              "leftValue": "={{ $json.id && $json.id.trim() !== '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1472,
+        592
+      ],
+      "id": "1aa1d3fe-5a49-4d82-83d3-dd7d42a6d8d7",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "recipe_ingredients",
+          "mode": "list",
+          "cachedResultName": "recipe_ingredients"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "quantity": 0,
+            "name": "oodod"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recipe_id",
+              "displayName": "recipe_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unit",
+              "displayName": "unit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ciqual_code",
+              "displayName": "ciqual_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2688,
+        976
+      ],
+      "id": "d013b404-c43c-44d3-8b45-8f7267ee2439",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "i3VK3mU16DyNdZFA",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "ingredients_ciqual",
+          "mode": "list",
+          "cachedResultName": "ingredients_ciqual"
+        },
+        "returnAll": true,
+        "where": {
+          "values": [
+            {
+              "column": "name_fr",
+              "condition": "LIKE",
+              "value": "={{ $json.name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1264,
+        464
+      ],
+      "id": "31441061-6133-4497-93a9-891c3b2b0d98",
+      "name": "Select rows from a table",
+      "credentials": {
+        "postgres": {
+          "id": "i3VK3mU16DyNdZFA",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "recipes",
+          "mode": "list",
+          "cachedResultName": "recipes"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "servings": 0,
+            "minutes_prep": 0,
+            "minutes_cook": 0,
+            "kcal_per_serving": 0
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "servings",
+              "displayName": "servings",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "minutes_prep",
+              "displayName": "minutes_prep",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "minutes_cook",
+              "displayName": "minutes_cook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "instructions",
+              "displayName": "instructions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "kcal_per_serving",
+              "displayName": "kcal_per_serving",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        352,
+        736
+      ],
+      "id": "4d55ab34-891a-4a10-ae59-6df879424ba9",
+      "name": "Insert or update rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "i3VK3mU16DyNdZFA",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es un expert en prompts pour Flux Pro spécialisé en photographie culinaire professionnelle.\n\nGénère un prompt détaillé pour pour générer une image d'illustration de recette façon blog culinaire : {{ $json.title }}\n\nSTRUCTURE OBLIGATOIRE :\n1. Type de vue (overhead/slightly angled/side view selon le plat)\n2. Description précise du plat avec ses caractéristiques visuelles réelles\n3. Finition spécifique (matte/glossy/caramelized/crispy selon le plat)\n4. Environnement et styling\n5. Lumière et atmosphère\n6. Style technique\n\nRÈGLES CRITIQUES :\n- Pour les tartes aux fruits : précise \"matte caramelized [fruit], no glaze, golden brown edges\"\n- Pour les pâtisseries : \"powdered sugar dusting\" ou \"golden crust\" selon le type\n- Pour les plats chauds : \"steam rising gently, hot surface\"\n- Pour les salades : \"vibrant fresh colors, crisp leaves\"\n- Pour les gratins/crumbles : \"golden crispy top, bubbling edges\"\n- Toujours : \"natural daylight, soft shadows, rustic wooden table\"\n\nENVIRONNEMENT STANDARD :\n- Table en bois rustique\n- Serviette en lin (couleur neutre : blanc cassé, beige, gris clair)\n- Couverts simples et discrets en arrière-plan\n- Quelques ingrédients frais comme décor subtil\n\nSTYLE PHOTOGRAPHIQUE :\n- Profondeur de champ réduite (focus sur le plat)\n- Lumière naturelle douce (golden hour ou lumière diffuse)\n- Ombres subtiles et douces\n- Composition équilibrée et aérée\n- Aspect authentique et fait maison, pas trop stylisé\n- Haute résolution, qualité professionnelle\n\nLONGUEUR : 150-200 mots\n\nINTERDICTIONS :\n- Pas de termes génériques vagues\n- Pas de contradictions visuelles\n- Pas de sur-stylisation artificielle\n- Évite \"glossy\" sauf pour les plats qui le nécessitent vraiment (glaçage chocolat, nappage miroir)\n\nGénère uniquement le prompt Flux Pro, sans introduction ni explication. Ne prends pas d'initiative et n'ajoute pas d'ingrédient, fais juste la description la plus précise possible.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -1344,
+        192
+      ],
+      "id": "e7a8ba4e-fed2-4a46-8142-59f41e3cf49a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        163.29164729583124
+      ],
+      "id": "b583fb3a-e3fe-4245-9e92-12cbf353a546",
+      "name": "WhatsApp Trigger",
+      "webhookId": "418c5f2d-c282-451d-8217-e347332fd0db"
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-08-13T17:27:48.361Z",
+      "createdAt": "2026-08-13T17:27:48.361Z",
+      "role": "workflow:owner",
+      "workflowId": "0iZN1hy15k7cJmdO",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-19T09:50:33.972Z",
+  "versionId": "16a48cfb-2569-4793-82f1-ecf6d750fd55"
+}
