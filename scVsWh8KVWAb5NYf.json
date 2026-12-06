@@ -1,0 +1,390 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code - Résoudre locataire",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Résoudre locataire": {
+      "main": [
+        [
+          {
+            "node": "IF - ID Notion fourni ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - ID Notion fourni ?": {
+      "main": [
+        [
+          {
+            "node": "Code - Préparer page ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notion - Rechercher locataire",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion - Rechercher locataire": {
+      "main": [
+        [
+          {
+            "node": "Code - Préparer page ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Préparer page ID": {
+      "main": [
+        [
+          {
+            "node": "Code - Construire blocs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Construire blocs": {
+      "main": [
+        [
+          {
+            "node": "Notion - Créer page EDL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion - Créer page EDL": {
+      "main": [
+        [
+          {
+            "node": "IF - Blocs restants ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Blocs restants ?": {
+      "main": [
+        [
+          {
+            "node": "Code - Append blocs restants",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Page URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Append blocs restants": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Page URL": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-08-11T10:42:10.519Z",
+  "id": "scVsWh8KVWAb5NYf",
+  "isArchived": true,
+  "meta": null,
+  "name": "EDL — Agent 4 — Notion Creator",
+  "nodes": [
+    {
+      "id": "wh-not-1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "edl-notion",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "edl-notion-post"
+    },
+    {
+      "id": "code-not-resolve",
+      "name": "Code - Résoudre locataire",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        470,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Si l'app a fourni le Notion page ID directement, on l'utilise\nconst body = $input.first().json;\nconst notionId = body.meta?.locataireNotionId || '';\n\nreturn [{ json: { ...body, _locatairePageId: notionId || null } }];"
+      }
+    },
+    {
+      "id": "if-not-has-id",
+      "name": "IF - ID Notion fourni ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        690,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond-notionid",
+              "leftValue": "={{ $json._locatairePageId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "notion-not-search",
+      "name": "Notion - Rechercher locataire",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        910,
+        420
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      },
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "20f02d84-a064-808b-815a-cf29c8680feb",
+          "mode": "id"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "filterType": "manual",
+        "filters": {
+          "conditions": [
+            {
+              "key": "Name|title",
+              "condition": "equals",
+              "titleValue": "={{ $('Code - Résoudre locataire').first().json.meta.locataire }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "code-not-merge-id",
+      "name": "Code - Préparer page ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1130,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Récupère le page ID locataire depuis la branche ID direct ou depuis la recherche Notion\nconst body = $('Code - Résoudre locataire').first().json;\n\nlet locatairePageId = body._locatairePageId;\n\n// Si pas d'ID direct, on le prend depuis le résultat de recherche\nif (!locatairePageId) {\n  const searchResults = $('Notion - Rechercher locataire').all();\n  if (!searchResults || searchResults.length === 0) {\n    throw new Error('Locataire introuvable dans Notion : ' + body.meta.locataire);\n  }\n  locatairePageId = searchResults[0].json.id;\n}\n\nreturn [{ json: { ...body, _locatairePageId: locatairePageId } }];"
+      }
+    },
+    {
+      "id": "code-not-blocs",
+      "name": "Code - Construire blocs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1350,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const payload = $input.first().json;\nconst { meta, pieces, cles, observations } = payload;\n\nconst ETAT_LABELS = { TB: 'Très Bon', B: 'Bon', P: 'Passable', M: 'Mauvais', 'N/A': 'N/A' };\n\nconst ROOM_LABELS = {\n  entree: 'Entrée', salon: 'Salon / Séjour', cuisine: 'Cuisine',\n  wc_communs: 'WC communs', buanderie: 'Buanderie',\n  chambre_1: 'Chambre 1', chambre_2: 'Chambre 2', chambre_3: 'Chambre 3',\n  chambre_4: 'Chambre 4', chambre_5: 'Chambre 5',\n  salle_eau_12: \"Salle d'eau (ch. 1 & 2)\",\n  salle_bain_34: 'Salle de bain (ch. 3 & 4)',\n  salle_eau_privee_5: \"Salle d'eau privée (ch. 5)\",\n  wc_partages_12: 'WC partagés (ch. 1 & 2)',\n  wc_partages_34: 'WC partagés (ch. 3 & 4)',\n  wc_prives_5: 'WC privés (ch. 5)'\n};\n\nconst ELEM_LABELS = {\n  sol: 'Sol', murs: 'Murs', plafond: 'Plafond', fenetres: 'Fenêtres',\n  porte_s: 'Porte(s)', eclairage: 'Éclairage', prises_interrupteurs: 'Prises/Interrupteurs',\n  projecteur: 'Projecteur', ecran: 'Écran', enceinte: 'Enceinte',\n  plaques: 'Plaques', four: 'Four', hotte: 'Hotte', refrigerateur: 'Réfrigérateur',\n  congelateur: 'Congélateur', lave_vaisselle: 'Lave-vaisselle', evier: 'Évier',\n  machine_1: 'Machine 1', machine_2: 'Machine 2', seche_linge: 'Sèche-linge'\n};\n\nfunction text(content, bold = false) {\n  return { type: 'text', text: { content: String(content) }, annotations: bold ? { bold: true } : {} };\n}\n\nconst blocks = [];\n\n// En-tête résumé\nblocks.push({\n  type: 'paragraph',\n  paragraph: { rich_text: [\n    text(`Type : ${meta.type === 'entree' ? 'Entrée' : 'Sortie'}  |  Chambre ${meta.chambre}  |  ${meta.date}`)\n  ]}\n});\n\n// Une section par pièce\nfor (const [roomId, room] of Object.entries(pieces)) {\n  const roomLabel = ROOM_LABELS[roomId] || roomId;\n\n  blocks.push({\n    type: 'heading_2',\n    heading_2: { rich_text: [text(roomLabel)] }\n  });\n\n  // Tableau 3 colonnes\n  const tableRows = [\n    {\n      type: 'table_row',\n      table_row: { cells: [[text('Élément', true)], [text('État', true)], [text('Commentaire', true)]] }\n    },\n    ...Object.entries(room.elements || {}).map(([elemKey, val]) => ({\n      type: 'table_row',\n      table_row: { cells: [\n        [text(ELEM_LABELS[elemKey] || elemKey)],\n        [text(val.etat ? (ETAT_LABELS[val.etat] || val.etat) : '—')],\n        [text(val.commentaire || '')]\n      ]}\n    }))\n  ];\n\n  blocks.push({\n    type: 'table',\n    table: {\n      table_width: 3,\n      has_column_header: true,\n      has_row_header: false,\n      children: tableRows\n    }\n  });\n\n  // Photos (URLs Drive)\n  if (room.photoUrls && room.photoUrls.length > 0) {\n    for (const url of room.photoUrls) {\n      blocks.push({\n        type: 'image',\n        image: { type: 'external', external: { url } }\n      });\n    }\n  }\n}\n\n// Récapitulatif\nblocks.push({ type: 'divider', divider: {} });\nblocks.push({ type: 'heading_3', heading_3: { rich_text: [text('Récapitulatif')] } });\nblocks.push({\n  type: 'paragraph',\n  paragraph: { rich_text: [text(`Nombre de clés remises : ${cles}`)] }\n});\nif (observations) {\n  blocks.push({\n    type: 'paragraph',\n    paragraph: { rich_text: [text(`Observations : ${observations}`)] }\n  });\n}\n\n// Découper en chunks de 100 (limite API Notion)\nconst chunks = [];\nfor (let i = 0; i < blocks.length; i += 100) {\n  chunks.push(blocks.slice(i, i + 100));\n}\n\nreturn [{ json: { chunks, totalBlocks: blocks.length, meta, locatairePageId: payload._locatairePageId } }];"
+      }
+    },
+    {
+      "id": "notion-not-create",
+      "name": "Notion - Créer page EDL",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1570,
+        300
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      },
+      "parameters": {
+        "resource": "page",
+        "operation": "create",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $json.locatairePageId }}",
+          "mode": "id"
+        },
+        "title": "=État des lieux — {{ $json.meta.type === 'entree' ? 'Entrée' : 'Sortie' }} — {{ $json.meta.date }}",
+        "blockUi": {
+          "blockValues": "={{ $json.chunks[0] }}"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "if-not-more-chunks",
+      "name": "IF - Blocs restants ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1790,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-chunks",
+              "leftValue": "={{ $('Code - Construire blocs').first().json.chunks.length }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "code-not-append",
+      "name": "Code - Append blocs restants",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2010,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const pageId = $('Notion - Créer page EDL').first().json.id;\nconst chunks = $('Code - Construire blocs').first().json.chunks;\nconst notionKey = $credentials?.notionApi?.apiKey || '';\n\nfor (let i = 1; i < chunks.length; i++) {\n  await $http.request({\n    method: 'PATCH',\n    url: `https://api.notion.com/v1/blocks/${pageId}/children`,\n    headers: {\n      'Authorization': `Bearer ${notionKey}`,\n      'Notion-Version': '2022-06-28',\n      'Content-Type': 'application/json'\n    },\n    body: JSON.stringify({ children: chunks[i] })\n  });\n}\n\nconst pageUrl = `https://notion.so/${pageId.replace(/-/g, '')}`;\nreturn [{ json: { pageId, pageUrl } }];"
+      }
+    },
+    {
+      "id": "code-not-pageurl",
+      "name": "Code - Page URL",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2010,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const pageId = $('Notion - Créer page EDL').first().json.id;\nconst pageUrl = `https://notion.so/${pageId.replace(/-/g, '')}`;\nreturn [{ json: { pageId, pageUrl } }];"
+      }
+    },
+    {
+      "id": "resp-not-ok",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2230,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, pageUrl: $json.pageUrl }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": null,
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-08-11T10:42:10.519Z",
+      "createdAt": "2026-08-11T10:42:10.519Z",
+      "role": "workflow:owner",
+      "workflowId": "scVsWh8KVWAb5NYf",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-19T09:49:07.721Z",
+  "versionId": "5b2b7dea-36d0-418f-90f3-86ca8eca9b86"
+}
