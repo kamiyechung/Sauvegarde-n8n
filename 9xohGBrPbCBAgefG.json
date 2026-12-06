@@ -1,0 +1,298 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Lancer le traitement B": {
+      "main": [
+        [
+          {
+            "node": "Chercher les relances validées",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher les relances validées": {
+      "main": [
+        [
+          {
+            "node": "Envoi autorisé ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envoi autorisé ?": {
+      "main": [
+        [
+          {
+            "node": "Envoyer la relance par e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envoyer la relance par e-mail": {
+      "main": [
+        [
+          {
+            "node": "Marquer la relance envoyée",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-02T20:01:11.037Z",
+  "id": "9xohGBrPbCBAgefG",
+  "isArchived": true,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "name": "TEST kit · Démo 4 · Traitement B",
+  "nodes": [
+    {
+      "id": "6e3b405e-4353-47f2-9a29-302321f3648c",
+      "name": "Lancer le traitement B",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e0d35f9c-ae11-428a-9aa2-12482d9c4265",
+      "name": "Chercher les relances validées",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appsFr6PunYcPEoV1",
+          "cachedResultName": "Atelier Dumas – démo formation"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblqyUqmf4BAFE3Ih",
+          "cachedResultName": "Relances"
+        },
+        "filterByFormula": "AND({Statut}=\"Validée\", {Date d'envoi}=BLANK())",
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "yXFwrV973Mg48t9B",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "id": "487a5d66-1306-43b8-bf28-0e1ddf8d01ca",
+      "name": "Envoi autorisé ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "facture-non-payee",
+              "leftValue": "={{ $json.fields['Statut facture'] }}",
+              "rightValue": "Non payée",
+              "operator": {
+                "type": "array",
+                "operation": "contains",
+                "rightType": "any"
+              }
+            },
+            {
+              "id": "email-client-present",
+              "leftValue": "={{ $json.fields['E-mail client'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "texte-present",
+              "leftValue": "={{ $json.fields.Texte }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e5563f32-bcdd-4ce0-ba63-403e85a2a881",
+      "name": "Envoyer la relance par e-mail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "sendTo": "testlea@yopmail.com",
+        "subject": "=Relance facture {{ ($json.fields['Numéro facture'] || []).join(', ') }}",
+        "emailType": "text",
+        "message": "={{ $json.fields.Texte }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5FjNZw1OOw8mvK1d",
+          "name": "Gmail account"
+        }
+      },
+      "webhookId": "159611bb-92b1-4c61-81e3-9f54dc396dca"
+    },
+    {
+      "id": "a675a47c-8904-455e-a555-ccead5eb36c5",
+      "name": "Marquer la relance envoyée",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appsFr6PunYcPEoV1",
+          "cachedResultName": "Atelier Dumas – démo formation"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblqyUqmf4BAFE3Ih",
+          "cachedResultName": "Relances"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Chercher les relances validées').item.json.id }}",
+            "Statut": "Envoyée",
+            "Date d'envoi": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Statut",
+              "displayName": "Statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "options",
+              "canBeUsedToMatch": true,
+              "options": [
+                {
+                  "name": "Brouillon",
+                  "value": "Brouillon"
+                },
+                {
+                  "name": "Validée",
+                  "value": "Validée"
+                },
+                {
+                  "name": "Envoyée",
+                  "value": "Envoyée"
+                }
+              ]
+            },
+            {
+              "id": "Date d'envoi",
+              "displayName": "Date d'envoi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "yXFwrV973Mg48t9B",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": null,
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-02T20:01:11.037Z",
+      "createdAt": "2026-12-02T20:01:11.037Z",
+      "role": "workflow:owner",
+      "workflowId": "9xohGBrPbCBAgefG",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-04T13:44:07.841Z",
+  "versionId": "a58ad3ce-28c8-440e-b1b6-f4cc103079f0"
+}
