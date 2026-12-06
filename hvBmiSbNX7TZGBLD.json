@@ -1,0 +1,100 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-10-02T14:30:39.952Z",
+  "id": "hvBmiSbNX7TZGBLD",
+  "isArchived": true,
+  "meta": null,
+  "name": "My workflow 5",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        -32
+      ],
+      "id": "2fde88ea-ffdd-4a9f-a617-bcd321573572",
+      "name": "When chat message received",
+      "webhookId": "e608a394-1d40-4f3c-9637-73f7a0d18c07"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        -32
+      ],
+      "id": "b211b3b0-d336-4cac-abd3-11350c9dda21",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        192
+      ],
+      "id": "ba69a1e4-f418-4f52-8fc7-75285802472b",
+      "name": "Google Gemini Chat Model"
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-10-02T14:30:39.952Z",
+      "createdAt": "2026-10-02T14:30:39.952Z",
+      "role": "workflow:owner",
+      "workflowId": "hvBmiSbNX7TZGBLD",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-03T13:58:38.312Z",
+  "versionId": "5ef7fd71-23fc-404c-956c-c923dbc6a39d"
+}
