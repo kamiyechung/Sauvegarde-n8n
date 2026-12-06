@@ -1,0 +1,48 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {},
+  "createdAt": "2026-11-12T19:05:33.921Z",
+  "id": "3TLPYNHFbaIrpXg8",
+  "isArchived": true,
+  "meta": null,
+  "name": "My workflow 7",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        -64
+      ],
+      "id": "77f0c969-d49e-448c-9f04-e57d2e521f42",
+      "name": "When clicking ‘Execute workflow’"
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-12T19:05:33.921Z",
+      "createdAt": "2026-11-12T19:05:33.921Z",
+      "role": "workflow:owner",
+      "workflowId": "3TLPYNHFbaIrpXg8",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-19T09:52:37.946Z",
+  "versionId": "cca38d28-3cba-49b2-9a3f-2349d552988e"
+}
