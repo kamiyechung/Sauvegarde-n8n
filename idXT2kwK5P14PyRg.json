@@ -1,0 +1,215 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Remettre la démo à zéro": {
+      "main": [
+        [
+          {
+            "node": "Chercher les relances créées en démo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Remettre le montant de F-2026-101",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher les relances créées en démo": {
+      "main": [
+        [
+          {
+            "node": "Supprimer ces relances",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-11-29T18:40:25.533Z",
+  "id": "idXT2kwK5P14PyRg",
+  "isArchived": false,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "name": "Dumas · Remise à zéro de la démo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d2f9ad81-502f-4170-95cf-dae16cc28976",
+      "name": "Remettre la démo à zéro",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appveLjmPun3G0iuC",
+          "cachedResultName": "Atelier Dumas – démo formation"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblFXiWKysqx67ANO",
+          "cachedResultName": "Relances"
+        },
+        "filterByFormula": "NOT({E-mail validateur}=BLANK())",
+        "options": {}
+      },
+      "id": "028120b5-f8a7-4f0a-999b-44709538fc46",
+      "name": "Chercher les relances créées en démo",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        0
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "yXFwrV973Mg48t9B",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "deleteRecord",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appveLjmPun3G0iuC",
+          "cachedResultName": "Atelier Dumas – démo formation"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblFXiWKysqx67ANO",
+          "cachedResultName": "Relances"
+        },
+        "id": "={{ $json.id }}"
+      },
+      "id": "db4ddf9a-257a-490f-9385-18153e499b48",
+      "name": "Supprimer ces relances",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        0
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "yXFwrV973Mg48t9B",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appveLjmPun3G0iuC",
+          "cachedResultName": "Atelier Dumas – démo formation"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblUXb6HBDKJDFQuf",
+          "cachedResultName": "Factures"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "recP3p7ghYWP5lPOy",
+            "Montant": 750
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Montant",
+              "displayName": "Montant",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "358d6a1a-2829-41fe-a176-a1f462d13570",
+      "name": "Remettre le montant de F-2026-101",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        208
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "yXFwrV973Mg48t9B",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-29T18:40:25.533Z",
+      "createdAt": "2026-11-29T18:40:25.533Z",
+      "role": "workflow:owner",
+      "workflowId": "idXT2kwK5P14PyRg",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [
+    {
+      "updatedAt": "2026-11-29T08:52:27.409Z",
+      "createdAt": "2026-11-29T08:52:27.409Z",
+      "id": "pPvJfMheVyuprof1",
+      "name": "Atelier Dumas"
+    }
+  ],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-04T13:23:49.088Z",
+  "versionId": "18384d9f-1bf9-40fd-9516-3794df10990b"
+}
