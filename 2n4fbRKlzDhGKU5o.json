@@ -1,0 +1,664 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Remplacer balises": {
+      "main": [
+        []
+      ]
+    },
+    "Exporter PDF": {
+      "main": [
+        [
+          {
+            "node": "Uploader Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uploader Drive": {
+      "main": [
+        [
+          {
+            "node": "Update a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Locataire": {
+      "main": [
+        [
+          {
+            "node": "Logement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Logement": {
+      "main": [
+        [
+          {
+            "node": "Préparer données",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file": {
+      "main": [
+        [
+          {
+            "node": "Remplacer balises1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a database page": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many database pages": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Récupérer bail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remplacer balises1": {
+      "main": [
+        [
+          {
+            "node": "Exporter PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Get many database pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Récupérer bail": {
+      "main": [
+        [
+          {
+            "node": "Locataire",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer données": {
+      "main": [
+        [
+          {
+            "node": "Copy file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get many database pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-08-13T17:27:48.361Z",
+  "id": "2n4fbRKlzDhGKU5o",
+  "isArchived": true,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "[Geston locative] Génération quittance - Statut Payé",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "simple": false,
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "nom_proprietaire",
+              "replaceText": "={{ $('Préparer données').item.json.nom_proprietaire }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "nom_locataire",
+              "replaceText": "={{ $('Préparer données').item.json.nom_locataire }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "adresse_locataire",
+              "replaceText": "={{ $('Préparer données').item.json.adresse_locataire }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "date_debut",
+              "replaceText": "={{ $('Préparer données').item.json.date_debut }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "date_fin",
+              "replaceText": "={{ $('Préparer données').item.json.date_fin }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "montant_loyer",
+              "replaceText": "={{ $('Préparer données').item.json.montant_loyer }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": " montant_charges",
+              "replaceText": "={{ $('Préparer données').item.json.montant_charges }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "date_signature",
+              "replaceText": "={{ $('Préparer données').item.json.date_signature }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "montant_total",
+              "replaceText": "={{ $('Préparer données').item.json.montant_total }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "adresse_logement",
+              "replaceText": "={{ $('Préparer données').item.json.adresse_logement }}"
+            }
+          ]
+        }
+      },
+      "id": "5c6056c9-cc1a-4de3-97ef-100b4144e111",
+      "name": "Remplacer balises",
+      "type": "n8n-nodes-base.googleDocs",
+      "position": [
+        1296,
+        -144
+      ],
+      "typeVersion": 2,
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "9tBx29vZaJVeOv9A",
+          "name": "Google Docs account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('Copy file').item.json.id }}/export?mimeType=application/pdf",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {}
+      },
+      "id": "260f3404-75f1-44d3-a7b9-16768c32c61d",
+      "name": "Exporter PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1552,
+        176
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "tTHQMNkjcCbqJqty",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=Quittance loyer {{ $('Locataire').item.json.properties.Name.title[0].text.content }} {{ $('Préparer données').item.json.mois_actuel }} 2026",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Locataire').item.json.properties['Lien de stockage des documents'].url.match(/folders\\/([^/?]+)/)[1] }}"
+        },
+        "options": {}
+      },
+      "id": "34c812ea-e9a0-46db-8dfa-053250b50b1c",
+      "name": "Uploader Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        1776,
+        176
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "tTHQMNkjcCbqJqty",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "get",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $json.properties.Locataires.relation[0].id }}",
+          "mode": "id"
+        },
+        "simple": false
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        96
+      ],
+      "id": "c07c1bc1-6c33-4692-8dd2-898f6518700f",
+      "name": "Locataire",
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "get",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $('Récupérer bail').item.json.properties.Logement.relation[0].id }}",
+          "mode": "id"
+        },
+        "simple": false
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        176
+      ],
+      "id": "dc1a558c-2d66-4bfa-bc70-c8c6eb299910",
+      "name": "Logement",
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "1ZXbJIoVjvae2ghwT10cqdryO9WHaLJYvizVImeLwsEk",
+          "mode": "list",
+          "cachedResultName": "Modèle quittance de loyer ",
+          "cachedResultUrl": "https://docs.google.com/document/d/1ZXbJIoVjvae2ghwT10cqdryO9WHaLJYvizVImeLwsEk/edit?usp=drivesdk"
+        },
+        "name": "=Quittance loyer {{ $('Locataire').item.json.properties.Name.title[0].text.content }} {{ $json.mois_actuel }} 2025",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        176
+      ],
+      "id": "668695e9-4428-4b57-8dbe-7b8ed1dfb557",
+      "name": "Copy file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "tTHQMNkjcCbqJqty",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('Uploader Drive').item.json.name }}",
+        "message": "=Bonjour,\n\nSuite au règlement du loyer au {{ $('Logement').item.json.properties.Adresse.rich_text[0].text.content }}, je vous prie de trouver la quittance du mois de {{ $('Préparer données').item.json.mois_actuel }} :  {{ $('Uploader Drive').item.json.webContentLink }}\n\nEn vous souhaitant bonne réception,\n\nCordialement,\n\nCamille HUGUET",
+        "options": {
+          "sendTo": "={{ $('Locataire').item.json.properties.Email.rich_text[0].text.content }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2224,
+        176
+      ],
+      "id": "1b5eb803-c46b-4e84-8f72-b718e55540d1",
+      "name": "Create a draft",
+      "webhookId": "a09203e8-744e-4991-9004-e49f9275b654",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5FjNZw1OOw8mvK1d",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $('Get many database pages').item.json.id }}",
+          "mode": "id"
+        },
+        "simple": false,
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Lien quittance|url",
+              "urlValue": "={{ $json.webViewLink }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        176
+      ],
+      "id": "cefa494b-9efe-4dbd-bd18-c763530151b6",
+      "name": "Update a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        272
+      ],
+      "id": "658a64b9-ad5b-4f06-a785-37911fc1edae",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "29c02d84-a064-807b-8f5f-f10110646245",
+          "mode": "list",
+          "cachedResultName": "Paiement des loyers",
+          "cachedResultUrl": "https://www.notion.so/29c02d84a064807b8f5ff10110646245"
+        },
+        "returnAll": true,
+        "simple": false,
+        "filterType": "json",
+        "filterJson": "={\n  \"and\": [\n    {\n      \"property\": \"Mois\",\n      \"date\": {\n        \"on_or_after\": \"{{ $now.startOf('month').toISODate() }}\"\n      }\n    },\n    {\n      \"property\": \"Mois\",\n      \"date\": {\n        \"before\": \"{{ $now.plus({ months: 1 }).startOf('month').toISODate() }}\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        176
+      ],
+      "id": "a067dafe-18e6-4b02-9ed9-48847ec59a04",
+      "name": "Get many database pages",
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "63e12a7e-e90c-48a0-8368-831c186206c0",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "simple": false,
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "nom_proprietaire",
+              "replaceText": "={{ $('Préparer données').item.json.nom_proprietaire }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "nom_locataire",
+              "replaceText": "={{ $('Préparer données').item.json.nom_locataire }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "adresse_locataire",
+              "replaceText": "={{ $('Préparer données').item.json.adresse_locataire }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "date_debut",
+              "replaceText": "={{ $('Préparer données').item.json.date_debut }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "date_fin",
+              "replaceText": "={{ $('Préparer données').item.json.date_fin }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "montant_loyer",
+              "replaceText": "={{ $('Préparer données').item.json.montant_loyer }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": " montant_charges",
+              "replaceText": "={{ $('Préparer données').item.json.montant_charges }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "date_signature",
+              "replaceText": "={{ $('Préparer données').item.json.date_signature }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "montant_total",
+              "replaceText": "={{ $('Préparer données').item.json.montant_total }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "adresse_logement",
+              "replaceText": "={{ $('Préparer données').item.json.adresse_logement }}"
+            }
+          ]
+        }
+      },
+      "id": "38ac8758-46ce-4a7c-9f34-e4d04a7bde20",
+      "name": "Remplacer balises1",
+      "type": "n8n-nodes-base.googleDocs",
+      "position": [
+        1296,
+        128
+      ],
+      "typeVersion": 2,
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "9tBx29vZaJVeOv9A",
+          "name": "Google Docs account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "get",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $json.properties.bail.relation[0].id }}",
+          "mode": "id"
+        },
+        "simple": false
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        176
+      ],
+      "id": "dec57f67-b872-4583-afba-18a6c8043773",
+      "name": "Récupérer bail",
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---------- Dates & Mois ----------\nconst now = new Date();\n\n// Mois de la quittance = mois courant\n// Exemple : workflow lancé le 1er septembre → quittance de septembre\nconst moisCourant = new Date(\n  now.getFullYear(),\n  now.getMonth(),\n  1\n);\n\nconst dernierJour = new Date(\n  now.getFullYear(),\n  now.getMonth() + 1,\n  0\n);\n\nconst mois = [\n  'janvier',\n  'février',\n  'mars',\n  'avril',\n  'mai',\n  'juin',\n  'juillet',\n  'août',\n  'septembre',\n  'octobre',\n  'novembre',\n  'décembre'\n];\n\n// Ex : \"Septembre\"\nconst moisActuel =\n  mois[moisCourant.getMonth()].charAt(0).toUpperCase() +\n  mois[moisCourant.getMonth()].slice(1);\n\n\n// ---------- Utilitaires ----------\nconst getRichText = (prop) =>\n  prop?.rich_text?.[0]?.plain_text ??\n  prop?.rich_text?.[0]?.text?.content ??\n  '';\n\nconst getTitle = (prop) =>\n  prop?.title?.[0]?.plain_text ??\n  prop?.title?.[0]?.text?.content ??\n  '';\n\nconst formatMontant = (val) =>\n  (Number(val) || 0)\n    .toFixed(2)\n    .replace('.', ',');\n\n\n// ---------- Entrées n8n ----------\n\n// ATTENTION : les noms doivent correspondre exactement\n// aux noms des nodes dans le workflow\nconst bailPage = $(\"Récupérer bail\").first().json;\nconst locatairePage = $(\"Locataire\").first().json;\n\n// \"Logement\" est le node directement avant \"Préparer données\"\n// donc on récupère simplement l'input courant\nconst items = $input.all();\n\nconst logementPage =\n  items.length > 0\n    ? items[0].json\n    : {};\n\n\n// ---------- Propriétaire ----------\nconst nomProprietaire = 'Huguet Camille';\nconst adresseProprietaire = '8 rue Leyla Zana 93000 Bobigny';\n\n\n// ---------- Dates texte ----------\n\n// Ex : 1er septembre 2026\nconst dateDebut =\n  `1er ${mois[moisCourant.getMonth()]} ${moisCourant.getFullYear()}`;\n\n// Ex : 30 septembre 2026\nconst dateFin =\n  `${dernierJour.getDate()} ${mois[moisCourant.getMonth()]} ${moisCourant.getFullYear()}`;\n\n// Date réelle de génération de la quittance\n// Ex : 1 septembre 2026\nconst dateSignature =\n  `${now.getDate()} ${mois[now.getMonth()]} ${now.getFullYear()}`;\n\n\n// ---------- Bail ----------\nconst p = bailPage?.properties ?? {};\n\n// Loyer hors charges\nconst loyerNumber =\n  p?.[\"Montant du loyer HC\"]?.number;\n\n// Charges\nconst chargesNumber =\n  p?.[\"Montant des charges\"]?.number;\n\n// Fallback si anciennes clés encore présentes\nconst montantLoyer =\n  typeof loyerNumber === 'number'\n    ? loyerNumber\n    : bailPage.property_montant_du_loyer_hc || 0;\n\nconst montantCharges =\n  typeof chargesNumber === 'number'\n    ? chargesNumber\n    : bailPage.property_montant_des_charges || 0;\n\n// Total\nconst montantTotal =\n  (Number(montantLoyer) || 0) +\n  (Number(montantCharges) || 0);\n\n\n// ---------- Lien du bail ----------\nconst lienBail =\n  p?.[\"lien du bail\"]?.url ??\n  p?.[\"lien du bail\"]?.rich_text?.[0]?.plain_text ??\n  p?.[\"lien du bail\"]?.rich_text?.[0]?.text?.content ??\n  '';\n\n\n// ---------- Locataire ----------\nconst locProps = locatairePage?.properties ?? {};\n\nconst nomLocataire =\n  getTitle(locProps?.Name);\n\nconst adresseLocataire =\n  getRichText(locProps?.Address);\n\nconst lienStockage =\n  locProps?.[\"Lien de stockage des documents\"]?.url ??\n  '';\n\n\n// ---------- Logement ----------\nconst logProps = logementPage?.properties ?? {};\n\nconst adresseLogement =\n  getRichText(logProps?.Adresse);\n\nconst nomLogement =\n  getTitle(logProps?.Name);\n\n\n// ---------- Sortie ----------\nreturn [\n  {\n    json: {\n\n      // Propriétaire\n      nom_proprietaire: nomProprietaire,\n      adresse_proprietaire: adresseProprietaire,\n\n      // Logement\n      nom_logement: nomLogement,\n      adresse_logement: adresseLogement,\n\n      // Locataire\n      nom_locataire: nomLocataire,\n      adresse_locataire: adresseLocataire,\n\n      // Montants\n      montant_total: formatMontant(montantTotal),\n      montant_loyer: formatMontant(montantLoyer),\n      montant_charges: formatMontant(montantCharges),\n\n      // Dates\n      date_debut: dateDebut,\n      date_fin: dateFin,\n      date_signature: dateSignature,\n\n      // Liens\n      lien_stockage: lienStockage,\n      lien_bail: lienBail,\n\n      // Mois\n      mois_actuel: moisActuel,\n\n      // Ex : septembre_2026\n      // Pratique pour le nom du fichier\n      mois_annee:\n        `${mois[moisCourant.getMonth()]}_${moisCourant.getFullYear()}`\n    }\n  }\n];"
+      },
+      "id": "57be69fc-2759-4fca-ac95-e009527c510d",
+      "name": "Préparer données",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        880,
+        176
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -544,
+        32
+      ],
+      "id": "31741515-36ed-4e78-9a48-7366f2419e02",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-08-13T17:27:48.361Z",
+      "createdAt": "2026-08-13T17:27:48.361Z",
+      "role": "workflow:owner",
+      "workflowId": "2n4fbRKlzDhGKU5o",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [
+    {
+      "updatedAt": "2025-11-26T21:50:45.750Z",
+      "createdAt": "2025-11-26T21:50:45.750Z",
+      "id": "bVdv5uZuvSz9pfPC",
+      "name": "OK"
+    },
+    {
+      "updatedAt": "2025-11-26T21:50:45.756Z",
+      "createdAt": "2025-11-26T21:50:45.756Z",
+      "id": "TfKV0Tw6506gk5QE",
+      "name": "Gestion locative"
+    }
+  ],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-04T13:41:41.040Z",
+  "versionId": "ca3f3b8b-6bcc-475a-a9fb-9cf257bca3ce"
+}
