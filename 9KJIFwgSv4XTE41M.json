@@ -1,0 +1,596 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Prestataires",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Clean des emails'": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Call 'Clean des emails'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Prestataires": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-08-13T17:27:48.361Z",
+  "id": "9KJIFwgSv4XTE41M",
+  "isArchived": true,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "[Compta] Vérif des factures",
+  "nodes": [
+    {
+      "id": "d27f2200-c0e0-48ba-8e44-9d1bcca1ee2f",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -176,
+        -80
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "bbb1e7f7-7eb3-4dcf-800e-0d653a862a00",
+      "name": "Get many messages",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        272,
+        -80
+      ],
+      "webhookId": "309c1e68-5e9a-420a-8f40-1c7a6c12a266",
+      "parameters": {
+        "limit": 10,
+        "simple": false,
+        "filters": {
+          "readStatus": "unread",
+          "receivedAfter": "2025-01-01T00:00:00Z"
+        },
+        "options": {
+          "downloadAttachments": true
+        },
+        "operation": "getAll"
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pqbn4gDsGdlzIufZ",
+          "name": "Gmail account 2"
+        }
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "9d14bea7-c4ca-4167-9202-7df5cc96e1c5",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "onError": "continueRegularOutput",
+      "position": [
+        496,
+        -176
+      ],
+      "parameters": {
+        "options": {},
+        "operation": "pdf",
+        "binaryPropertyName": "attachment_0"
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "9a8d094a-5e01-4699-a538-7fddc78ae547",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "position": [
+        1248,
+        144
+      ],
+      "parameters": {
+        "model": "qwen2.5:1.5b-instruct-q4_K_M",
+        "options": {
+          "topP": 0.9,
+          "temperature": 0.2,
+          "repeatPenalty": 1.1
+        }
+      },
+      "credentials": {
+        "ollamaApi": {
+          "id": "C2ejebWhR6zEoNIL",
+          "name": "Ollama account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "76530fe0-10c6-4605-b0ed-704a652846b2",
+      "name": "Call 'Clean des emails'",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        944,
+        -80
+      ],
+      "parameters": {
+        "options": {},
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "sptPIz8GPKZL6YS9",
+          "cachedResultUrl": "/workflow/sptPIz8GPKZL6YS9",
+          "cachedResultName": "Clean des corps emails"
+        },
+        "workflowInputs": {
+          "value": {},
+          "schema": [],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "084c501c-b13e-4c25-8c26-afeceec62d9b",
+      "name": "AI Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "onError": "continueErrorOutput",
+      "position": [
+        1168,
+        -80
+      ],
+      "parameters": {
+        "text": "=Tu es un assistant spécialisé dans l'analyse d'emails. Ta seule tâche est de déterminer si un email est une facture.\n\nUn email est une facture si TOUTES ces conditions sont remplies :\n1. Le sujet ou contenu contient \"facture\", \"invoice\", ou \"receipt\"\n2. L'email a une pièce jointe ou un lien vers un document\n\nEXCEPTIONS :\n- \"receipt from Anthropic\" = facture même sans le mot \"facture\"\n- \"payment warning\" ou \"payment reminder\" = PAS une facture\n- Newsletters, alertes sécurité, mises à jour = PAS des factures\n\nSujet : {{ $('Get many messages').item.json.headers.subject }}\nContenu (début) : {{ $('Get many messages').item.json.text?.substring(0, 500) || 'vide' }}\nPJ disponible : {{ $('Upload file').item.json.webViewLink ? 'oui' : 'non' }}\n\nRéponds UNIQUEMENT avec ce JSON exact :\n{\"est_facture\": true} ou {\"est_facture\": false}",
+        "options": {},
+        "promptType": "define"
+      },
+      "retryOnFail": true,
+      "typeVersion": 3
+    },
+    {
+      "id": "a864f8c4-f83d-4f70-b5da-a80037876b11",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1520,
+        -80
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b7487244-39c2-4d61-b1e3-7e451fbf00b2",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              },
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "true"
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "bf40bd8b-d10e-4dbb-a1e0-b341f4b95ccc",
+      "name": "Upload file",
+      "type": "n8n-nodes-base.googleDrive",
+      "onError": "continueRegularOutput",
+      "position": [
+        496,
+        16
+      ],
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "options": {},
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "inputDataFieldName": "=attachment_0"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "tTHQMNkjcCbqJqty",
+          "name": "Google Drive account"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "44e36112-5800-4e28-a4ca-39ebab939fe6",
+      "name": "Merge1",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        720,
+        -80
+      ],
+      "parameters": {
+        "mode": "combine",
+        "options": {},
+        "combineBy": "combineByPosition"
+      },
+      "typeVersion": 3.2
+    },
+    {
+      "id": "64875f92-99f9-464a-93ef-61437607f599",
+      "name": "AI Agent2",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1744,
+        -80
+      ],
+      "parameters": {
+        "text": "=Tu es un expert comptable spécialisé dans l'extraction de données de factures françaises.\n\nCONTEXTE : Tu traites des factures reçues par email pour automatiser la saisie comptable.\n\nFACTURE (texte extrait du PDF) :\n{{ $('Extract from File').item.json.text }}\n\nEMAIL (sujet) : {{ $('Get many messages').item.json.subject }}\nLIEN PDF : {{ $('Upload file').item.json.webViewLink }}\n\nExtrais les informations et retourne UNIQUEMENT un JSON valide (sans markdown, sans backticks) :\n{\n  \"numero_facture\": \"numéro exact de la facture\",\n  \"date_emission\": \"YYYY-MM-DD\",\n  \"date_paiement\": \"YYYY-MM-DD ou null\",\n  \"date_echeance\": \"YYYY-MM-DD ou null\",\n  \"periode_start\": \"YYYY-MM-DD ou null\",\n  \"periode_end\": \"YYYY-MM-DD ou null\",\n  \"montant_ht\": 0.00,\n  \"tva\": 0.00,\n  \"description\": \"description courte du service\",\n  \"duree\": \"mensuelle ou annuelle\",\n  \"prestataire\": \"nom exact du prestataire\",\n  \"statut\": \"En attente ou Payée\",\n  \"pdf\": \"lien du PDF\",\n  \"nom_page\": \"Prestataire - NuméroFacture\"\n}\n\nRÈGLES STRICTES :\n- date_emission est OBLIGATOIRE\n- Montants en décimal avec point (ex: 8.64, pas 8,64)\n- pdf = {{ $('Upload file').item.json.webViewLink }}\n- Si pas de date d'échéance mentionnée : statut = \"Payée\", date_paiement = date_echeance = date_emission\n- Si info manquante : null\n- NE retourne QUE le JSON, rien d'autre",
+        "options": {},
+        "promptType": "define"
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "2c87d83e-6fe4-4fc7-84da-97dec868d196",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2096,
+        -80
+      ],
+      "parameters": {
+        "jsCode": "// ============================================\n// Build prestataire lookup from Notion DB\n// ============================================\nconst prestaMap = {};\ntry {\n  const prestaItems = $('Load Prestataires').all();\n  for (const p of prestaItems) {\n    const name = (p.json.Name || '').trim();\n    if (name) {\n      prestaMap[name.toLowerCase()] = p.json.id;\n    }\n  }\n} catch (e) {\n  // Fallback: continue without prestataire lookup\n}\n\nconst items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  try {\n    let jsonStr = item.json.output || '';\n\n    // Clean markdown code blocks\n    jsonStr = jsonStr.trim()\n      .replace(/^```json\\s*\\n?/, '')\n      .replace(/^```\\s*\\n?/, '')\n      .replace(/\\n?```$/, '')\n      .trim();\n\n    // Fix common LLM JSON issues\n    jsonStr = jsonStr\n      .replace(/,\\s*}/g, '}')\n      .replace(/,\\s*]/g, ']');\n\n    const data = JSON.parse(jsonStr);\n\n    // Extract year from date_emission\n    const year = data.date_emission\n      ? parseInt(data.date_emission.substring(0, 4))\n      : new Date().getFullYear();\n\n    // Normalize Durée de facturation\n    const duree = (() => {\n      const d = (data.duree || 'mensuelle').toLowerCase().trim();\n      if (d.includes('annuel')) return 'Annuelle';\n      if (d.includes('one') || d.includes('shot') || d.includes('unique') || d.includes('ponctuel')) return 'One shot';\n      return 'Mensuelle';\n    })();\n\n    // Normalize Statut\n    const statut = (() => {\n      const s = (data.statut || 'En attente').toLowerCase().trim();\n      if (s.includes('pay')) return 'Payée';\n      if (s.includes('annul')) return 'Annulé';\n      return 'En attente';\n    })();\n\n    // Lookup prestataire ID in Notion\n    const prestaNom = (data.prestataire || '').trim();\n    const prestataireId = prestaMap[prestaNom.toLowerCase()] || null;\n\n    results.push({\n      json: {\n        Name: data.nom_page || (data.prestataire + ' - ' + data.numero_facture),\n        \"Numéro de facture\": data.numero_facture || '',\n        \"date:Date émission:start\": data.date_emission || null,\n        \"date:Date émission:is_datetime\": 0,\n        \"date:Date de paiement:start\": data.date_paiement || null,\n        \"date:Date de paiement:is_datetime\": 0,\n        \"date:Date échéance:start\": data.date_echeance || null,\n        \"date:Date échéance:is_datetime\": 0,\n        \"date:Période facturée:start\": data.periode_start || null,\n        \"date:Période facturée:end\": data.periode_end || null,\n        \"date:Période facturée:is_datetime\": 0,\n        \"Montant HT\": typeof data.montant_ht === 'number' ? data.montant_ht : parseFloat(String(data.montant_ht).replace(',', '.')) || 0,\n        \"TVA\": typeof data.tva === 'number' ? data.tva : parseFloat(String(data.tva).replace(',', '.')) || 0,\n        \"Description\": data.description || '',\n        \"Durée de facturation\": duree,\n        \"Statut\": statut,\n        \"Type\": \"Dépense\",\n        \"Fichier facture\": data.pdf || null,\n        \"Prestataire\": prestaNom,\n        prestataire_id: prestataireId,\n        \"Année\": year\n      }\n    });\n  } catch (e) {\n    results.push({\n      json: {\n        Name: 'ERREUR PARSING',\n        Description: 'Erreur: ' + e.message + ' | Raw: ' + (item.json.output || '').substring(0, 200),\n        Statut: 'En attente',\n        Type: 'Depense',\n        \"Année\": new Date().getFullYear(),\n        prestataire_id: null\n      }\n    });\n  }\n}\n\nreturn results;"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "82689293-9086-4e4e-87e2-7d50c2ab317e",
+      "name": "Ollama Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "position": [
+        1824,
+        144
+      ],
+      "parameters": {
+        "model": "qwen2.5:7b",
+        "options": {}
+      },
+      "credentials": {
+        "ollamaApi": {
+          "id": "C2ejebWhR6zEoNIL",
+          "name": "Ollama account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "87cf88c4-b7b4-4032-a3d8-3711295e3a9f",
+      "name": "Create a database page",
+      "type": "n8n-nodes-base.notion",
+      "onError": "continueRegularOutput",
+      "position": [
+        2320,
+        -80
+      ],
+      "parameters": {
+        "title": "={{ $json.Name }}",
+        "options": {},
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1d402d84-a064-80dc-9457-efe180b8d4c0",
+          "cachedResultUrl": "https://www.notion.so/1d402d84a06480dc9457efe180b8d4c0",
+          "cachedResultName": "Factures"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "=Name|title",
+              "title": "={{ $json.Name }}"
+            },
+            {
+              "key": "Année|number",
+              "numberValue": "={{ $json[\"Année\"] }}"
+            },
+            {
+              "key": "Numéro de facture|rich_text",
+              "textContent": "={{ $json[\"Numéro de facture\"] }}"
+            },
+            {
+              "key": "Description|rich_text",
+              "textContent": "={{ $json.Description }}"
+            },
+            {
+              "key": "Montant HT|number",
+              "numberValue": "={{ $json[\"Montant HT\"] }}"
+            },
+            {
+              "key": "TVA|number",
+              "numberValue": "={{ $json.TVA }}"
+            },
+            {
+              "key": "Date émission|date",
+              "date": "={{ $json[\"date:Date émission:start\"] }}"
+            },
+            {
+              "key": "Date de paiement|date",
+              "date": "={{ $json[\"date:Date de paiement:start\"] }}"
+            },
+            {
+              "key": "Date échéance|date",
+              "date": "={{ $json[\"date:Date échéance:start\"] }}"
+            },
+            {
+              "key": "Période facturée|date",
+              "range": true,
+              "dateEnd": "={{ $json[\"date:Période facturée:end\"] }}"
+            },
+            {
+              "key": "Statut|select",
+              "selectValue": "={{ $json.Statut }}"
+            },
+            {
+              "key": "Type|select",
+              "selectValue": "={{ $json.Type }}"
+            },
+            {
+              "key": "Durée de facturation|select",
+              "selectValue": "={{ $json[\"Durée de facturation\"] }}"
+            },
+            {
+              "key": "Fichier facture|url",
+              "urlValue": "={{ $json[\"Fichier facture\"] }}"
+            },
+            {
+              "key": "Prestataire|relation",
+              "relationValue": "={{ $json.prestataire_id }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "load-prestataires-001",
+      "name": "Load Prestataires",
+      "type": "n8n-nodes-base.notion",
+      "position": [
+        48,
+        -80
+      ],
+      "parameters": {
+        "options": {},
+        "resource": "databasePage",
+        "operation": "getAll",
+        "returnAll": true,
+        "databaseId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "20902d84-a064-80da-8d0d-e8ff87dab9ac",
+          "cachedResultUrl": "https://www.notion.so/20902d84a06480da8d0de8ff87dab9ac",
+          "cachedResultName": "Prestataire"
+        }
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "mqDw3eY4CiVoVKNf",
+          "name": "Notion account"
+        }
+      },
+      "typeVersion": 2.2
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {
+    "Schedule Trigger": [
+      {
+        "json": {
+          "timestamp": "2025-12-08T13:21:50.768-05:00",
+          "Readable date": "December 8th 2025, 1:21:50 pm",
+          "Readable time": "1:21:50 pm",
+          "Day of week": "Monday",
+          "Year": "2025",
+          "Month": "December",
+          "Day of month": "08",
+          "Hour": "13",
+          "Minute": "21",
+          "Second": "50",
+          "Timezone": "America/New_York (UTC-05:00)"
+        }
+      }
+    ]
+  },
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-08-13T17:27:48.361Z",
+      "createdAt": "2026-08-13T17:27:48.361Z",
+      "role": "workflow:owner",
+      "workflowId": "9KJIFwgSv4XTE41M",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": {
+    "node:Schedule Trigger": {
+      "recurrenceRules": []
+    }
+  },
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-11-19T09:51:39.298Z",
+  "versionId": "300571f1-2ddb-4b8f-9986-d1ae49a207eb"
+}
