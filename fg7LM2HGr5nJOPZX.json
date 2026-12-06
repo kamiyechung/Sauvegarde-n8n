@@ -1,0 +1,144 @@
+{
+  "active": true,
+  "activeVersion": {
+    "updatedAt": "2026-12-03T13:47:26.204Z",
+    "createdAt": "2026-12-03T13:47:22.139Z",
+    "versionId": "78680de6-409e-4fdf-b8da-c54834e3b4f6",
+    "workflowId": "fg7LM2HGr5nJOPZX",
+    "nodes": [
+      {
+        "parameters": {
+          "sendTo": "camille.huguet@pm.me",
+          "subject": "Un workflow a planté",
+          "message": "=Le workflow  {{ $json.workflow.name }} a planté\n",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.2,
+        "position": [
+          272,
+          -48
+        ],
+        "id": "c9ad8695-7f6b-451c-a852-dcf41267744a",
+        "name": "Send a message",
+        "webhookId": "3910db16-863f-417a-817d-3cc32ec410d5",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "5FjNZw1OOw8mvK1d",
+            "name": "Gmail account"
+          }
+        }
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.errorTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          -32
+        ],
+        "id": "c31362e5-6913-4132-9f73-aa2278e9b55b",
+        "name": "Error Trigger"
+      }
+    ],
+    "connections": {
+      "Error Trigger": {
+        "main": [
+          [
+            {
+              "node": "Send a message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Camille Admin",
+    "name": "Version 78680de6",
+    "description": "",
+    "autosaved": true
+  },
+  "activeVersionId": "78680de6-409e-4fdf-b8da-c54834e3b4f6",
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-11-23T10:44:03.503Z",
+  "id": "fg7LM2HGr5nJOPZX",
+  "isArchived": false,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Error",
+  "nodes": [
+    {
+      "parameters": {
+        "sendTo": "camille.huguet@pm.me",
+        "subject": "Un workflow a planté",
+        "message": "=Le workflow  {{ $json.workflow.name }} a planté\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        -48
+      ],
+      "id": "c9ad8695-7f6b-451c-a852-dcf41267744a",
+      "name": "Send a message",
+      "webhookId": "3910db16-863f-417a-817d-3cc32ec410d5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5FjNZw1OOw8mvK1d",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -32
+      ],
+      "id": "c31362e5-6913-4132-9f73-aa2278e9b55b",
+      "name": "Error Trigger"
+    }
+  ],
+  "origin": "n8n",
+  "pinData": {},
+  "repo": {
+    "owner": "kamiyechung",
+    "name": "Sauvegarde-n8n"
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-11-23T10:44:03.503Z",
+      "createdAt": "2026-11-23T10:44:03.503Z",
+      "role": "workflow:owner",
+      "workflowId": "fg7LM2HGr5nJOPZX",
+      "projectId": "nZOEjSLfLBwIQzA4"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-03T13:47:22.136Z",
+  "versionId": "78680de6-409e-4fdf-b8da-c54834e3b4f6"
+}
