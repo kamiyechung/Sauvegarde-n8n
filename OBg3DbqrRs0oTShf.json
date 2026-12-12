@@ -543,33 +543,11 @@
         ]
       ]
     },
-    "Parser validateur": {
-      "main": [
-        [
-          {
-            "node": "AI Agent2",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Réponse Résumeur": {
       "main": [
         [
           {
             "node": "Merge",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Parser du merge": {
-      "main": [
-        [
-          {
-            "node": "AI Agent -valide la qualité",
             "type": "main",
             "index": 0
           }
@@ -636,6 +614,50 @@
           {
             "node": "AI Agent2",
             "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser du merge": {
+      "main": [
+        [
+          {
+            "node": "Pause quota Groq 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pause quota Groq 1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent -valide la qualité",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser validateur": {
+      "main": [
+        [
+          {
+            "node": "Pause quota Groq 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pause quota Groq 2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
             "index": 0
           }
         ]
@@ -729,11 +751,11 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Tu corriges le résumé d'un fil d'emails de syndic (copropriété PICA'SO à Bobigny, syndic Manda). Le rapport est lu par le conseil syndical.\n\nRÉSUMÉ ACTUEL (JSON) :\n{{ JSON.stringify($json.summary_json) }}\n\nVALIDATION : score {{ $json.score_fidelite }}/10\nERREURS DÉTECTÉES :\n{{ JSON.stringify($json.erreurs_critiques) }}\n\nEMAILS ORIGINAUX :\n{{ $json.emails_texte_complet }}\n\nCONSIGNES :\n- Corrige UNIQUEMENT les erreurs listées, en t'appuyant sur les emails originaux.\n- N'invente aucune information.\n- S'il n'y a aucune erreur, renvoie le résumé actuel à l'identique.\n\nSORTIE : UNIQUEMENT le JSON complet, avec exactement les mêmes clés que le résumé actuel (titre, probleme, etat, action_suivante, montants, entreprises, documents, blocage, threadId). Aucun texte avant ou après, pas de balises markdown.\n",
+        "text": "={{ ($json.validation === true || $json.validation === 'true') ? 'Réponds uniquement : {}' : `Tu corriges le résumé d'un fil d'emails de syndic (copropriété PICA'SO à Bobigny, syndic Manda). Le rapport est lu par le conseil syndical.\n\nRÉSUMÉ ACTUEL (JSON) :\n${JSON.stringify($json.summary_json)}\n\nVALIDATION : score ${$json.score_fidelite}/10\nERREURS DÉTECTÉES :\n${JSON.stringify($json.erreurs_critiques)}\n\nEMAILS ORIGINAUX :\n${$json.emails_texte_complet}\n\nCONSIGNES :\n- Corrige UNIQUEMENT les erreurs listées, en t'appuyant sur les emails originaux.\n- N'invente aucune information.\n- S'il n'y a aucune erreur, renvoie le résumé actuel à l'identique.\n\nSORTIE : UNIQUEMENT le JSON complet, avec exactement les mêmes clés que le résumé actuel (titre, probleme, etat, action_suivante, montants, entreprises, documents, blocage, threadId). Aucun texte avant ou après, pas de balises markdown.` }}",
         "options": {
           "batching": {
             "batchSize": 1,
-            "delayBetweenBatches": 30000
+            "delayBetweenBatches": 65000
           }
         }
       },
@@ -845,7 +867,7 @@
           "systemMessage": "",
           "batching": {
             "batchSize": 1,
-            "delayBetweenBatches": 30000
+            "delayBetweenBatches": 65000
           }
         }
       },
@@ -866,7 +888,7 @@
         "options": {
           "batching": {
             "batchSize": 1,
-            "delayBetweenBatches": 30000
+            "delayBetweenBatches": 65000
           }
         }
       },
@@ -936,6 +958,36 @@
           "name": "Groq account"
         }
       }
+    },
+    {
+      "id": "6a44156b-9297-424c-9c19-0325a86a3b53",
+      "name": "Pause quota Groq 1",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        400
+      ],
+      "parameters": {
+        "amount": 65,
+        "unit": "seconds"
+      },
+      "webhookId": "e3e816b2-4df9-4d72-858d-14f4b56848f1"
+    },
+    {
+      "id": "a98b9ef3-48bd-4f16-95af-15f48c92c11b",
+      "name": "Pause quota Groq 2",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2416,
+        400
+      ],
+      "parameters": {
+        "amount": 65,
+        "unit": "seconds"
+      },
+      "webhookId": "df27af09-86ee-467e-b6a0-34cb2c36f5c0"
     }
   ],
   "origin": "n8n",
@@ -981,6 +1033,6 @@
     }
   ],
   "triggerCount": 1,
-  "updatedAt": "2026-12-01T12:34:22.962Z",
-  "versionId": "a21e3530-645f-4e5b-824b-67a411fbedf8"
+  "updatedAt": "2026-12-11T19:41:29.508Z",
+  "versionId": "21c5fd04-2b4d-4328-8e62-d9949eee7d54"
 }
